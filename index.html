@@ -2328,6 +2328,14 @@
             firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('YOUR_');
 
         let fbAuth = null, fbDb = null, currentUser = null, unsubscribeSnapshot = null;
+        let cloudLoaded = false; // true only after the real cloud copy has been loaded on this device
+        const PENDING_KEY = 'checkPendingPush'; // set while this device has changes the cloud has not confirmed yet
+        function mergeById(remoteArr, localArr) {
+            const map = new Map();
+            (remoteArr || []).forEach(x => map.set(x.id, x));
+            (localArr || []).forEach(x => map.set(x.id, x)); // local (unsaved) version wins
+            return [...map.values()];
+        }
         let applyingRemoteUpdate = false; // guards against a save->write->snapshot->save loop
         const SHARED_DOC = ['cheque-data', 'shared']; // all signed-in users read/write this one doc
 
@@ -2338,6 +2346,8 @@
             firebase.initializeApp(firebaseConfig);
             fbAuth = firebase.auth();
             fbDb = firebase.firestore();
+            // Tablets / flaky networks: auto-fall back to long polling so sync does not hang
+            try { fbDb.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) { /* ignore */ }
             fbAuth.onAuthStateChanged(async user => {
                 const run = ++authRun;
                 if (unsubscribeRole) { unsubscribeRole(); unsubscribeRole = null; }
@@ -2474,6 +2484,9 @@
                 .catch(err => {
                     console.error('Sign-in error:', err);
                     if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') return;
+                    if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
+                        if (!withCalendar) { fbAuth.signInWithRedirect(provider); return; }
+                    }
                     const msg = err.code === 'auth/popup-blocked'
                         ? 'Your browser blocked the sign-in popup. Allow popups for this site and try again.'
                         : err.message;
@@ -2521,31 +2534,42 @@
             if (!firebaseReady || !currentUser) return;
             if (canView('incoming')) {
                 const docRef = fbDb.collection(SHARED_DOC[0]).doc(SHARED_DOC[1]);
-                unsubscribeSnapshot = docRef.onSnapshot(snap => {
+                unsubscribeSnapshot = docRef.onSnapshot({ includeMetadataChanges: false }, snap => {
+                    // Never trust an empty answer that came from the local cache (tablet offline / slow start):
+                    // it would make this device think the cloud is empty and wipe it.
+                    if (snap.metadata.fromCache && !snap.exists) return;
                     if (snap.exists) {
                         const remote = snap.data();
+                        const hadUnsaved = !cloudLoaded && localStorage.getItem(PENDING_KEY) === '1';
                         applyingRemoteUpdate = true;
-                        state.incoming = remote.incoming || [];
-                        state.outgoing = remote.outgoing || [];
-                        state.trash = remote.trash || [];
-                        state.companies = remote.companies || [];
-                        state.banks = remote.banks || [];
+                        if (hadUnsaved) {
+                            // This device saved something that never reached the cloud (e.g. refreshed too fast): keep it.
+                            state.incoming = mergeById(remote.incoming, state.incoming);
+                            state.outgoing = mergeById(remote.outgoing, state.outgoing);
+                            state.trash = mergeById(remote.trash, state.trash);
+                            state.companies = [...new Set([...(remote.companies || []), ...state.companies])];
+                            state.banks = [...new Set([...(remote.banks || []), ...state.banks])];
+                        } else if (!snap.metadata.hasPendingWrites) {
+                            state.incoming = remote.incoming || [];
+                            state.outgoing = remote.outgoing || [];
+                            state.trash = remote.trash || [];
+                            state.companies = remote.companies || [];
+                            state.banks = remote.banks || [];
+                        }
                         refreshStatuses();
                         updateUI();
                         applyingRemoteUpdate = false;
+                        cloudLoaded = true;
+                        if (hadUnsaved) pushToFirestore();
                     } else if (canEdit('cheques')) {
-                        docRef.set({
-                            incoming: state.incoming,
-                            outgoing: state.outgoing,
-                            trash: state.trash,
-                            companies: state.companies,
-                            banks: state.banks,
-                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                        });
+                        cloudLoaded = true;
+                        pushToFirestore();
+                    } else {
+                        cloudLoaded = true;
                     }
                 }, err => {
                     console.error('Firestore sync error:', err);
-                    showNotification('Sync Error', 'Could not reach Firestore — working from local data', 'error');
+                    showNotification('Sync Error', 'Could not reach the cloud — your changes are kept on this device and will upload when it reconnects', 'error');
                 });
             }
             if (canView('expenses')) attachExpenseSync();
@@ -2553,6 +2577,7 @@
         }
 
         function detachFirestoreSync() {
+            cloudLoaded = false;
             if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
             if (unsubscribeExpenses) { unsubscribeExpenses(); unsubscribeExpenses = null; }
             if (unsubscribeUsers) { unsubscribeUsers(); unsubscribeUsers = null; }
@@ -2565,6 +2590,9 @@
 
         function pushToFirestore() {
             if (!firebaseReady || !currentUser || !canEdit('cheques')) return Promise.resolve();
+            try { localStorage.setItem(PENDING_KEY, '1'); } catch (e) { /* ignore */ }
+            // Do not upload until the real cloud copy has loaded, otherwise a stale/empty device wipes everyone's data.
+            if (!cloudLoaded) return Promise.resolve();
             state.lastCloudSave = new Date();
             return fbDb.collection(SHARED_DOC[0]).doc(SHARED_DOC[1]).set({
                 incoming: state.incoming,
@@ -2573,7 +2601,13 @@
                 companies: state.companies,
                 banks: state.banks,
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            }, { merge: true });
+            }, { merge: true }).then(() => {
+                try { localStorage.removeItem(PENDING_KEY); } catch (e) { /* ignore */ }
+            }).catch(err => {
+                console.error('Cloud save failed:', err);
+                showNotification('Not Saved to Cloud', 'Could not save: ' + (err.message || err) + '. It is kept on this device and will retry.', 'error');
+                throw err;
+            });
         }
 
         // ============================================================
@@ -2765,7 +2799,7 @@
                 localStorage.setItem('checkCompanies', JSON.stringify(state.companies));
                 localStorage.setItem('checkBanks', JSON.stringify(state.banks));
             } catch(e) { console.error('Error saving data:', e); }
-            if (!applyingRemoteUpdate) pushToFirestore();
+            if (!applyingRemoteUpdate) pushToFirestore().catch(() => {});
             if (state.calendarConnected) queueCalendarSync().catch(e => console.error('Calendar sync failed:', e));
             updateTrashBadge();
         }
