@@ -2328,6 +2328,33 @@
             firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('YOUR_');
 
         let fbAuth = null, fbDb = null, currentUser = null, unsubscribeSnapshot = null;
+        let syncHideTimer = null;
+        function setSyncStatus(kind, msg) {
+            let b = document.getElementById('syncBanner');
+            if (!b) {
+                b = document.createElement('div');
+                b.id = 'syncBanner';
+                b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:99999;max-width:92vw;padding:10px 16px;border-radius:10px;font:600 13px/1.45 system-ui,sans-serif;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;text-align:center;';
+                b.addEventListener('click', () => {
+                    if (b.dataset.kind === 'ok') { b.style.display = 'none'; return; }
+                    pushToFirestore().catch(() => {});
+                });
+                document.body.appendChild(b);
+            }
+            clearTimeout(syncHideTimer);
+            b.dataset.kind = kind;
+            b.style.display = 'block';
+            b.style.background = kind === 'ok' ? '#15803d' : kind === 'warn' ? '#b45309' : '#b91c1c';
+            b.textContent = msg + (kind === 'ok' ? '' : '  (tap to retry)');
+            if (kind === 'ok') syncHideTimer = setTimeout(() => { b.style.display = 'none'; }, 4000);
+        }
+        function explainSyncError(err) {
+            const code = (err && err.code) || '';
+            if (code === 'permission-denied') return 'NOT SAVED to the cloud: the database refused it (permission denied). Your account (' + ((ROLES[currentRole] || {}).label || 'no role') + ') is not allowed to write cheques in the Firestore rules, or the rules were not published.';
+            if (code === 'unavailable') return 'NOT SAVED to the cloud: no connection. It is kept on this device and will upload when you are online.';
+            if (code === 'resource-exhausted' || /exceeds the maximum/i.test((err && err.message) || '')) return 'NOT SAVED to the cloud: the data is too big for one record or the free quota is used up.';
+            return 'NOT SAVED to the cloud: ' + ((err && (err.code || err.message)) || 'unknown error');
+        }
         let cloudLoaded = false; // true only after the real cloud copy has been loaded on this device
         const PENDING_KEY = 'checkPendingPush'; // set while this device has changes the cloud has not confirmed yet
         function mergeById(remoteArr, localArr) {
@@ -2421,6 +2448,7 @@
             updateGoogleSignInUI();
             if (!ROLES[currentRole].view.length) { showGate('pending'); return; }
             hideGate();
+            if (!canEdit('cheques')) setSyncStatus('warn', 'Your role (' + ROLES[currentRole].label + ') cannot add or change cheques. Sign in with an Accountant account to save cheques.');
             attachFirestoreSync();
             if (currentRole === 'admin') attachAdminListeners();
         }
@@ -2569,8 +2597,11 @@
                     }
                 }, err => {
                     console.error('Firestore sync error:', err);
-                    showNotification('Sync Error', 'Could not reach the cloud — your changes are kept on this device and will upload when it reconnects', 'error');
+                    setSyncStatus('error', 'Cannot read from the cloud: ' + ((err && (err.code === 'permission-denied')) ? 'permission denied (Firestore rules).' : (err.code || err.message)));
                 });
+                setTimeout(() => {
+                    if (!cloudLoaded && currentUser) setSyncStatus('warn', 'Cannot reach the cloud database yet. Check the internet on this device. Nothing is uploaded until it connects.');
+                }, 10000);
             }
             if (canView('expenses')) attachExpenseSync();
             if (canView('accountability')) attachAccountabilitySync();
@@ -2592,7 +2623,10 @@
             if (!firebaseReady || !currentUser || !canEdit('cheques')) return Promise.resolve();
             try { localStorage.setItem(PENDING_KEY, '1'); } catch (e) { /* ignore */ }
             // Do not upload until the real cloud copy has loaded, otherwise a stale/empty device wipes everyone's data.
-            if (!cloudLoaded) return Promise.resolve();
+            if (!cloudLoaded) {
+                setSyncStatus('warn', 'Still connecting to the cloud — your change is held on this device and uploads automatically once connected.');
+                return Promise.resolve();
+            }
             state.lastCloudSave = new Date();
             return fbDb.collection(SHARED_DOC[0]).doc(SHARED_DOC[1]).set({
                 incoming: state.incoming,
@@ -2603,9 +2637,10 @@
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true }).then(() => {
                 try { localStorage.removeItem(PENDING_KEY); } catch (e) { /* ignore */ }
+                setSyncStatus('ok', 'Saved to cloud ✓ ' + new Date().toLocaleTimeString());
             }).catch(err => {
                 console.error('Cloud save failed:', err);
-                showNotification('Not Saved to Cloud', 'Could not save: ' + (err.message || err) + '. It is kept on this device and will retry.', 'error');
+                setSyncStatus('error', explainSyncError(err));
                 throw err;
             });
         }
