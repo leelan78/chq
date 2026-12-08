@@ -1193,8 +1193,48 @@
         .ea-howto div { background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 13px; color: var(--gray-600); line-height: 1.5; }
         .ea-howto b { display: block; color: var(--gray-800); margin-bottom: 2px; }
         .ea-btnrow { display: flex; flex-wrap: wrap; gap: 10px; }
-        .ea-alloc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-        @media (max-width: 640px) { .ea-alloc-grid { grid-template-columns: 1fr; } .ea-btnrow .btn-primary, .ea-btnrow .btn-outline { flex: 1 1 100%; justify-content: center; } }
+        .ea-alloc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+        @media (max-width: 640px) { .ea-btnrow .btn-primary, .ea-btnrow .btn-outline { flex: 1 1 100%; justify-content: center; } }
+        /* --- Expense dashboard: slim cards, tidy wrapping --- */
+        #page-accountability .table td, #page-accountability .table th { white-space: normal; overflow-wrap: break-word; word-break: normal; hyphens: none; vertical-align: top; }
+        #page-accountability .table td.text-mono, #page-accountability .table td .text-mono { white-space: nowrap; }
+        #page-accountability .table td .status-badge { white-space: nowrap; }
+        #page-accountability .table td.ea-money, #page-accountability .table th.ea-money { white-space: nowrap; }
+        #page-accountability .table td:first-child { white-space: nowrap; }
+        #page-accountability .table td .exp-note { overflow-wrap: break-word; max-width: 46ch; line-height: 1.45; }
+        #page-accountability .table td:nth-child(5) { min-width: 180px; }
+        #page-accountability .ea-report-table td:nth-child(2) { min-width: 12ch; }
+        #page-accountability .ea-report-table td:nth-child(5) { min-width: 0; }
+        .ea-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; align-items: start; }
+        .ea-kpi { background: #fff; border: 1px solid var(--gray-100); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; min-width: 0; }
+        .ea-kpi .k-label { font-size: 11.5px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--gray-500); }
+        .ea-kpi .k-value { font-size: 24px; font-weight: 700; line-height: 1.25; margin-top: 4px; overflow-wrap: anywhere; }
+        .ea-kpi .k-sub { font-size: 12.5px; color: var(--gray-500); margin-top: 2px; overflow-wrap: break-word; }
+        .ea-kpi-recv:has(details[open]) { grid-column: 1 / -1; }
+        .ea-kpi.warn .k-value { color: #b45309; } .ea-kpi.bad .k-value { color: #b91c1c; } .ea-kpi.good .k-value { color: #15803d; }
+        .ea-kpi details > summary { list-style: none; cursor: pointer; }
+        .ea-kpi details > summary::-webkit-details-marker { display: none; }
+        .ea-kpi .k-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; font-weight: 600; color: var(--primary); }
+        .ea-kpi details[open] .k-more i { transform: rotate(180deg); }
+        .ea-split { margin-top: 12px; border-top: 1px solid var(--gray-100); padding-top: 6px; }
+        .ea-split .row { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 8px; padding: 7px 0; font-size: 13px; border-bottom: 1px dashed var(--gray-100); align-items: baseline; }
+        .ea-split .row:last-child { border-bottom: none; }
+        .ea-split .row.head { font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: var(--gray-500); font-weight: 600; }
+        .ea-split .row > span:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        .ea-split .row > span:first-child { overflow-wrap: break-word; }
+        .ea-strip { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--gray-600); margin: -4px 0 16px; }
+        .ea-strip b { color: inherit; font-weight: 700; }
+        .ea-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+        .ea-chip { background: #fff; border: 1px solid var(--gray-200); border-radius: 999px; padding: 6px 14px; font-size: 13px; }
+        .ea-chip b { margin-left: 4px; }
+        .ea-help { margin-bottom: 16px; font-size: 13px; color: var(--gray-600); }
+        .ea-help summary { cursor: pointer; font-weight: 600; color: var(--gray-600); }
+        .ea-catrow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--gray-100); flex-wrap: wrap; }
+        .ea-catrow .nm { flex: 1 1 160px; font-weight: 600; overflow-wrap: anywhere; }
+        .ea-catrow .bl { color: var(--gray-500); font-size: 13px; }
+        .ea-catadd { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+        .ea-catadd input { flex: 1 1 200px; }
+        @media (max-width: 640px) { .ea-split .row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 8px; padding: 9px 0; } .ea-split .row.head { display: none; } .ea-split .row > span:first-child { grid-column: 1 / -1; font-weight: 600; } .ea-split .row > span[data-l] { text-align: left; font-size: 12.5px; } .ea-split .row > span[data-l]::before { content: attr(data-l); display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .4px; color: var(--gray-500); font-weight: 600; } .ea-kpis { grid-template-columns: 1fr 1fr; } .ea-kpi .k-value { font-size: 19px; } }
         @media (max-width: 768px) { .ea-howto { grid-template-columns: 1fr; } }
     </style>
 </head>
@@ -1596,6 +1636,7 @@
                 <div class="page-header">
                     <div><h2>Expenses</h2><p class="page-subtitle">Record what was spent, who was paid and where the money came from</p></div>
                     <div class="page-actions">
+                        <button class="btn-outline" id="eaManageCatsBtn" type="button" style="display:none;"><i class="fas fa-tags"></i> Spending Categories</button>
                         <button class="btn-danger" id="eaResetModuleBtn" type="button" style="display:none;"><i class="fas fa-rotate-left"></i> Reset Expense Module</button>
                         <button class="btn-outline" id="eaSettingsBtn" type="button" style="display:none;"><i class="fas fa-sliders"></i> Voucher Settings</button>
                         <button class="btn-primary expense-edit" id="eaAddExpenseBtn" type="button"><i class="fas fa-plus"></i> New Expense</button>
@@ -1613,18 +1654,20 @@
 
                 <!-- HOME -->
                 <div class="ea-pane active" id="eaPane-overview">
-                    <div class="ea-howto">
+                    <details class="ea-help"><summary>How this works</summary>
+                    <div class="ea-howto" style="margin-top:10px;">
                         <div><b>1. Money in</b>The Main Accountant records his cash and gives money to the Expense Accountant (Money tab).</div>
                         <div><b>2. Record expenses</b>Every payment becomes a voucher: what it was for, who got paid, how much (New Expense).</div>
                         <div><b>3. Approve &amp; report</b>The Director approves vouchers. Print weekly or monthly reports (Reports tab).</div>
-                    </div>
-                    <div class="stats-grid" id="eaStats" style="margin-bottom:20px;"></div>
+                    </div></details>
+                    <div class="ea-kpis" id="eaStats"></div>
+                    <div class="ea-strip" id="eaStrip"></div>
                     <div class="ea-attn" id="eaAttention"></div>
                     <div class="card" style="margin-bottom:20px;">
                         <div class="card-header"><h3><i class="fas fa-list"></i> Transaction history</h3></div>
                         <div class="card-body" style="padding-bottom:0;"><div class="exp-filter-bar">
                             <div class="filter-item"><label>Type</label><select id="eaTxType"><option value="">All types</option><option>Funding</option><option>Allocation</option><option>Expense</option><option>Reallocation</option><option>Refund</option></select></div>
-                            <div class="filter-item"><label>Category</label><select id="eaTxCat"><option value="">All categories</option><option>Petty Cash</option><option>General Expenses</option><option>Fuel</option><option>Unallocated</option></select></div>
+                            <div class="filter-item"><label>Category</label><select id="eaTxCat"><option value="">All categories</option></select></div>
                             <div class="filter-item" style="flex:1;min-width:160px;"><label>Search</label><input type="text" id="eaTxSearch" placeholder="Reference or description…" /></div>
                         </div></div>
                         <div class="table-wrap"><table class="table">
@@ -1723,6 +1766,17 @@
                 <!-- REPORTS -->
                 <div class="ea-pane" id="eaPane-reports">
                     <div class="card" style="margin-bottom:20px;"><div class="card-body">
+                        <h3 style="margin-bottom:4px;"><i class="fas fa-tags"></i> Spending category report</h3>
+                        <p class="page-subtitle" style="margin-bottom:12px;">Print a daily, weekly or monthly statement for one category, or for all of them.</p>
+                        <div class="exp-filter-bar">
+                            <div class="filter-item"><label>Category</label><select id="eaCrCat"></select></div>
+                            <div class="filter-item"><label>Period</label><select id="eaCrKind"><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option></select></div>
+                            <div class="filter-item"><label id="eaCrDateLabel">Day</label><input type="date" id="eaCrDate" /></div>
+                            <div class="filter-item"><button class="btn-primary" type="button" id="eaCrShow"><i class="fas fa-play"></i> Show</button></div>
+                            <div class="filter-item"><button class="btn-outline" type="button" id="eaCrPrint"><i class="fas fa-print"></i> Print</button></div>
+                        </div>
+                    </div></div>
+                    <div class="card" style="margin-bottom:20px;"><div class="card-body">
                         <div class="ea-btnrow" style="margin-bottom:16px;">
                             <button class="btn-primary" type="button" onclick="eaPrintWeekly()"><i class="fas fa-print"></i> Print this week's report</button>
                         </div>
@@ -1806,7 +1860,7 @@
                     <div class="card-header"><h3><i class="fas fa-users"></i> People with an account</h3></div>
                     <div class="table-wrap">
                         <table class="table">
-                            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
+                            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th></th></tr></thead>
                             <tbody id="usersTableBody"></tbody>
                         </table>
                     </div>
@@ -2109,11 +2163,7 @@
                     <div class="form-group"><label id="eaFundSourceLabel">Source / account</label><input type="text" id="eaFundSource" list="eaSourceList" placeholder="e.g. Main operating account – GCB" /><datalist id="eaSourceList"></datalist></div>
                     <div id="eaAllocBlock" style="grid-column:1/-1;display:none;">
                         <div class="ea-section-title" style="margin-top:0;">Allocate to expense funds</div>
-                        <div class="ea-alloc-grid">
-                            <div class="form-group"><label>Petty Cash</label><div class="input-with-icon"><span>₵</span><input type="number" id="eaAllocPetty" step="0.01" min="0" placeholder="0.00" /></div></div>
-                            <div class="form-group"><label>General Expenses</label><div class="input-with-icon"><span>₵</span><input type="number" id="eaAllocGeneral" step="0.01" min="0" placeholder="0.00" /></div></div>
-                            <div class="form-group"><label>Fuel</label><div class="input-with-icon"><span>₵</span><input type="number" id="eaAllocFuel" step="0.01" min="0" placeholder="0.00" /></div></div>
-                        </div>
+                        <div class="ea-alloc-grid" id="eaAllocFields"></div>
                         <div class="ea-total-box" id="eaAllocSummary"></div>
                     </div>
                     <div class="form-group" style="grid-column:1/-1;"><label id="eaFundPurposeLabel">Purpose / description <span class="required">*</span></label><input type="text" id="eaFundPurpose" list="eaPurposeList" placeholder="What is this money for?" required /><datalist id="eaPurposeList"></datalist></div>
@@ -2246,6 +2296,18 @@
                 </div>
                 <div class="form-actions"><button type="button" class="btn-secondary" data-close>Cancel</button><button type="submit" class="btn-primary">Authorise reallocation</button></div>
             </form>
+        </div>
+    </div>
+
+    <!-- ===== SPENDING CATEGORIES (administrator only) ===== -->
+    <div class="modal" id="eaCatModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3><i class="fas fa-tags"></i> Spending categories</h3><button class="modal-close" type="button" data-close><i class="fas fa-times"></i></button></div>
+            <div class="modal-body">
+                <p class="page-subtitle" style="margin-bottom:8px;">These are the funds the Accountant can allocate money to and the Expense Account can spend from. A category that still has money or past records is hidden instead of erased, so old reports stay correct.</p>
+                <div id="eaCatList"></div>
+                <form id="eaCatForm" class="ea-catadd"><input type="text" id="eaCatName" maxlength="40" required placeholder="New category, e.g. Maintenance" /><button class="btn-primary" type="submit"><i class="fas fa-plus"></i> Add category</button></form>
+            </div>
         </div>
     </div>
 
@@ -4927,7 +4989,7 @@
                 byId('newUserRole').innerHTML = roleOptionsHtml('viewer').replace(/<option value="pending">.*?<\/option>/, '');
             }
             if (allUsers.length === 0) {
-                body.innerHTML = '<tr><td colspan="4" class="empty-state"><span>No users yet</span></td></tr>';
+                body.innerHTML = '<tr><td colspan="5" class="empty-state"><span>No users yet</span></td></tr>';
             } else {
                 const sorted = [...allUsers].sort((a, b) => (a.role === 'pending' ? -1 : 0) - (b.role === 'pending' ? -1 : 0) || (a.email || '').localeCompare(b.email || ''));
                 body.innerHTML = sorted.map(u => {
@@ -4937,7 +4999,8 @@
                         <td><strong>${esc(u.name) || '-'}</strong>${me ? ' <span class="exp-by">(you)</span>' : ''}</td>
                         <td>${esc(u.email)}${u.role === 'pending' ? '<span class="pending-flag">Waiting for access</span>' : ''}</td>
                         <td><select class="user-role-select" ${me ? 'disabled title="You cannot change your own role"' : ''} onchange="changeUserRole('${esc(u.uid)}', this.value)">${roleOptionsHtml(u.role)}</select></td>
-                        <td>${joined}</td></tr>`;
+                        <td>${joined}</td>
+                        <td>${me ? '' : `<div class="action-buttons"><button class="action-btn delete" title="Delete this user completely" onclick="deleteUserCompletely('${esc(u.uid)}')"><i class="fas fa-user-slash"></i></button></div>`}</td></tr>`;
                 }).join('');
             }
             const inv = byId('invitesTableBody');
@@ -4980,6 +5043,24 @@
             }
         }
 
+        // Deletes the user's profile and any waiting invite, so they lose all access immediately.
+        // (A Google sign-in account itself can only be erased in Firebase Console → Authentication.)
+        async function deleteUserCompletely(uid) {
+            if (currentRole !== 'admin') return;
+            if (currentUser && uid === currentUser.uid) { showNotification('That is you', 'You cannot delete your own account', 'warning'); return; }
+            const u = allUsers.find(x => x.uid === uid); if (!u) return;
+            if (u.role === 'admin' && allUsers.filter(x => x.role === 'admin').length <= 1) { showNotification('Last administrator', 'You cannot delete the only administrator', 'error'); return; }
+            if (!confirm(`Delete ${u.name || u.email} (${u.email}) completely?\n\nThey lose all access at once and are removed from this list. Records they created (vouchers, transfers, audit history) are kept.\n\nThis cannot be undone.`)) return;
+            try {
+                const batch = fbDb.batch();
+                batch.delete(fbDb.collection('users').doc(uid));
+                if (u.email) batch.delete(fbDb.collection('invites').doc((u.email || '').toLowerCase()));
+                batch.set(fbDb.collection('ea_audit').doc(), { at: new Date().toISOString(), by: currentUser.email, byName: currentUser.displayName || currentUser.email, action: 'delete-user', entity: 'settings', entityId: uid, ref: u.email || uid, summary: `User ${u.name || ''} <${u.email}> (${(ROLES[u.role] || {}).label || u.role}) deleted completely`, reason: '', changes: [] });
+                await batch.commit();
+                showNotification('User deleted', `${u.email} no longer has any access`, 'success');
+            } catch (err) { showNotification('Not deleted', err.code === 'permission-denied' ? 'Permission denied — the Firestore rules must let the Administrator delete users.' : err.message, 'error'); }
+        }
+
         function revokeInvite(email) {
             if (currentRole !== 'admin') return;
             if (!confirm(`Remove ${email}? They will have no access when they sign in.`)) return;
@@ -5012,6 +5093,8 @@
         window.deleteExpense = deleteExpense;
         window.changeUserRole = changeUserRole;
         window.revokeInvite = revokeInvite;
+        window.deleteUserCompletely = deleteUserCompletely;
+        window.eaCatRemove = eaCatRemove; window.eaCatRestore = eaCatRestore;
 
 
         // ============================================================
@@ -5088,8 +5171,17 @@
         }
 
         // ---------- fund categories, confirmation state, allocations ----------
-        const EA_CATS = { petty: 'Petty Cash', general: 'General Expenses', fuel: 'Fuel' };
-        const EA_CAT_KEYS = ['petty', 'general', 'fuel'];
+        // The categories are admin-managed (stored in ea_meta/settings.categories). Until the admin changes them, the three defaults apply.
+        // EA_CATS  = label of every category (active or hidden) — used for names and balances.
+        // EA_CAT_KEYS = ACTIVE categories only — used wherever a new allocation or expense is entered.
+        const EA_DEFAULT_CATS = [{ key: 'petty', label: 'Petty Cash', active: true }, { key: 'general', label: 'General Expenses', active: true }, { key: 'fuel', label: 'Fuel', active: true }];
+        const EA_CATS = {}, EA_CAT_KEYS = [], EA_ALL_KEYS = [];
+        const eaCatList = () => (EA.settings && Array.isArray(EA.settings.categories) && EA.settings.categories.length ? EA.settings.categories : EA_DEFAULT_CATS);
+        function eaApplyCategories() {
+            Object.keys(EA_CATS).forEach(k => delete EA_CATS[k]); EA_CAT_KEYS.length = 0; EA_ALL_KEYS.length = 0;
+            eaCatList().forEach(c => { if (!c || !c.key) return; EA_CATS[c.key] = c.label || c.key; EA_ALL_KEYS.push(c.key); if (c.active !== false) EA_CAT_KEYS.push(c.key); });
+        }
+        eaApplyCategories();
         const eaCatLabel = k => EA_CATS[k] || (k === 'unalloc' ? 'Unallocated' : '—');
         // A transfer stays "pending" until the Expense Account user confirms or rejects it.
         // (Older records only have the boolean `confirmed`.)
@@ -5103,13 +5195,15 @@
         // How a funding record splits across the three funds. Whatever is not allocated stays "unalloc".
         function eaFundAlloc(f) {
             const amt = eaNum(f.amount);
-            if (f.type === 'adjustment') return { petty: 0, general: 0, fuel: 0, unalloc: amt };
-            const a = f.allocations || {}, p = eaNum(a.petty), g = eaNum(a.general), fu = eaNum(a.fuel);
-            return { petty: p, general: g, fuel: fu, unalloc: eaRound(amt - p - g - fu) };
+            const o = {}; EA_ALL_KEYS.forEach(k => { o[k] = 0; });
+            if (f.type === 'adjustment') { o.unalloc = amt; return o; }
+            const a = f.allocations || {}; let sum = 0;
+            EA_ALL_KEYS.forEach(k => { o[k] = eaNum(a[k]); sum += o[k]; });
+            o.unalloc = eaRound(amt - sum); return o;
         }
         function eaAllocLine(al, amount) {
-            const parts = EA_CAT_KEYS.filter(k => eaNum(al[k]) > 0).map(k => EA_CATS[k] + ' ' + eaFmt(al[k]));
-            const rest = eaRound(eaNum(amount) - EA_CAT_KEYS.reduce((x, k) => x + eaNum(al[k]), 0));
+            const parts = EA_ALL_KEYS.filter(k => eaNum(al[k]) > 0).map(k => EA_CATS[k] + ' ' + eaFmt(al[k]));
+            const rest = eaRound(eaNum(amount) - EA_ALL_KEYS.reduce((x, k) => x + eaNum(al[k]), 0));
             if (rest > 0.004) parts.push('Unallocated ' + eaFmt(rest));
             return parts.join(', ') || 'Unallocated ' + eaFmt(amount);
         }
@@ -5121,9 +5215,9 @@
         // Available balance of each fund = confirmed credits ± reallocations − expenses paid from Expense Account cash.
         // Everything is derived from the stored records; nothing is hard-coded.
         function eaCatBalances() {
-            const b = { petty: 0, general: 0, fuel: 0, unalloc: 0 };
+            const b = { unalloc: 0 }; EA_ALL_KEYS.forEach(k => { b[k] = 0; });
             EA.funds.forEach(f => {
-                if (eaFundCounts(f)) { const al = eaFundAlloc(f); Object.keys(b).forEach(k => { b[k] += al[k]; }); }
+                if (eaFundCounts(f)) { const al = eaFundAlloc(f); Object.keys(b).forEach(k => { b[k] += al[k] || 0; }); }
                 else if (f.type === 'realloc' && f.status !== 'void' && k_ok(f.fromCat) && k_ok(f.toCat)) { b[f.fromCat] -= eaNum(f.amount); b[f.toCat] += eaNum(f.amount); }
             });
             eaSpendVouchers().forEach(v => {
@@ -5326,12 +5420,13 @@
             listen('ea_reimb', 'reimb'); listen('ea_audit', 'audit', ['at', 'desc', 500]);
             eaUnsubs.push(fbDb.collection('ea_meta').doc('settings').onSnapshot(s => {
                 EA.settings = s.exists ? s.data() : {};
-                renderAccountability();
+                eaApplyCategories(); eaRenderAllocFields();
+                renderAccountability(); if (byId('eaCatModal').classList.contains('active')) eaRenderCatModal();
             }, err => console.error('ea_meta', err)));
         }
         function eaDetach() {
             eaUnsubs.forEach(u => u()); eaUnsubs = [];
-            EA.funds = []; EA.vouchers = []; EA.people = []; EA.reimb = []; EA.audit = []; EA.settings = {}; EA.errShown = false;
+            EA.funds = []; EA.vouchers = []; EA.people = []; EA.reimb = []; EA.audit = []; EA.settings = {}; EA.errShown = false; eaApplyCategories();
             renderAccountability();
         }
 
@@ -5367,6 +5462,7 @@
             const sb = byId('eaSettingsBtn');
             if (sb) sb.style.display = (canEdit('funds') || canEdit('approve')) ? '' : 'none';
             const rb = byId('eaResetModuleBtn'); if (rb) rb.style.display = (currentUser && currentRole === 'admin') ? '' : 'none';
+            const cb = byId('eaManageCatsBtn'); if (cb) cb.style.display = (currentUser && currentRole === 'admin') ? '' : 'none';
             if (state.currentPage !== 'accountability') return;
             ({ overview: renderEAOverview, vouchers: renderEAVouchers, money: renderEAMoney, people: renderEAPeople, reports: () => {}, audit: renderEAAudit })[EA.tab]();
             if (byId('eaVoucherModal').classList.contains('active') && EA.viewId) eaRenderVoucherModal();
@@ -5380,22 +5476,29 @@
         // ============================================================
         function eaCategoryCards() {
             const b = eaCatBalances(), t = eaTotals();
-            const icons = { petty: 'fa-coins', general: 'fa-briefcase', fuel: 'fa-gas-pump' };
-            return eaCard('fa-hourglass-half', 'yellow', 'Pending confirmation', eaFmt(t.pendingTransfers), t.pendingTransferCount + ' transfer' + (t.pendingTransferCount === 1 ? '' : 's') + ' not yet credited')
-                + EA_CAT_KEYS.map(k => eaCard(icons[k], b[k] < 0 ? 'red' : 'blue', EA_CATS[k], eaFmt(b[k]), 'Available balance')).join('')
-                + (Math.abs(b.unalloc) > 0.004 ? eaCard('fa-box-open', 'purple', 'Unallocated', eaFmt(b.unalloc), 'Spendable after the Accountant allocates it') : '');
+            const chips = [...EA_ALL_KEYS.filter(k => EA_CAT_KEYS.includes(k) || Math.abs(b[k]) > 0.004), ...(Math.abs(b.unalloc) > 0.004 ? ['unalloc'] : [])]
+                .map(k => `<span class="ea-chip">${esc(eaCatLabel(k))}<b style="${b[k] < 0 ? 'color:#b91c1c' : ''}">${eaFmt(b[k])}</b></span>`).join('');
+            return `<div class="ea-chips" style="grid-column:1/-1;">${chips}${t.pendingTransferCount ? `<span class="ea-chip" style="background:var(--warning-bg);border-color:transparent;">Pending confirmation<b>${eaFmt(t.pendingTransfers)}</b></span>` : ''}</div>`;
         }
+        function eaKpi(label, value, sub, tone) { return `<div class="ea-kpi ${tone || ''}"><div class="k-label">${label}</div><div class="k-value">${value}</div>${sub ? `<div class="k-sub">${sub}</div>` : ''}</div>`; }
+        // Slim dashboard: four figures. The spending categories sit INSIDE "Total funds received" (tap to open).
         function eaDashboardCards(t, m) {
             const b = eaCatBalances(), received = eaRound(t.opening + t.transfers + t.otherFunds);
-            const icons = { petty: 'fa-coins', general: 'fa-briefcase', fuel: 'fa-gas-pump' };
-            return eaCard('fa-arrow-down', 'blue', 'Total funds received', eaFmt(received), 'Confirmed funds only')
-                + eaCard('fa-hourglass-half', 'yellow', 'Pending confirmations', eaFmt(t.pendingTransfers), t.pendingTransferCount + ' awaiting the Expense Account')
-                + eaCard('fa-receipt', 'orange', 'Total spent', eaFmt(t.orgSpent), 'This month ' + eaFmt(m.orgSpent))
-                + eaCard('fa-wallet', t.balance < 0 ? 'red' : 'green', 'Available cash', eaFmt(t.balance), 'All funds together')
-                + EA_CAT_KEYS.map(k => eaCard(icons[k], b[k] < 0 ? 'red' : 'blue', EA_CATS[k] + ' balance', eaFmt(b[k]), 'Available')).join('')
-                + (Math.abs(b.unalloc) > 0.004 ? eaCard('fa-box-open', 'purple', 'Unallocated', eaFmt(b.unalloc), 'Not yet allocated to a fund') : '')
-                + eaCard('fa-vault', t.mainBalance < 0 ? 'red' : 'blue', 'Main Accountant cash', eaFmt(t.mainBalance), 'Cash at hand now')
-                + eaCard('fa-scale-balanced', t.outstanding > 0.005 ? 'yellow' : 'green', 'Owed to Expense Accountant', eaFmt(t.outstanding), t.outstanding > 0.005 ? 'Paid from own pocket' : 'Nothing owed');
+            const keys = [...EA_ALL_KEYS.filter(k => EA_CAT_KEYS.includes(k) || Math.abs(b[k]) > 0.004), ...(Math.abs(b.unalloc) > 0.004 ? ['unalloc'] : [])];
+            const got = {}, out = {}; keys.concat(EA_ALL_KEYS).forEach(k => { got[k] = 0; out[k] = 0; });
+            EA.funds.forEach(f => {
+                if (eaFundCounts(f)) { const al = eaFundAlloc(f); Object.keys(got).forEach(k => { got[k] += al[k] || 0; }); }
+                else if (f.type === 'realloc' && f.status !== 'void' && k_ok(f.fromCat) && k_ok(f.toCat)) { got[f.fromCat] -= eaNum(f.amount); got[f.toCat] += eaNum(f.amount); }
+            });
+            eaSpendVouchers().forEach(v => { if (v.source === 'org' || !v.source) { const k = EA_CATS[v.fund] ? v.fund : 'unalloc'; out[k] = (out[k] || 0) + eaNum(v.total); } });
+            const rowsHtml = keys.map(k => `<div class="row"><span>${esc(eaCatLabel(k))}</span><span data-l="Received">${eaFmt(eaRound(got[k] || 0))}</span><span data-l="Spent">${eaFmt(eaRound(out[k] || 0))}</span><span data-l="Available" style="font-weight:700;${b[k] < 0 ? 'color:#b91c1c' : ''}">${eaFmt(b[k])}</span></div>`).join('');
+            const receivedCard = `<div class="ea-kpi ea-kpi-recv"><details><summary><div class="k-label">Total funds received</div><div class="k-value">${eaFmt(received)}</div>
+                <div class="k-sub">Confirmed funds only</div><span class="k-more">Spending categories <i class="fas fa-chevron-down"></i></span></summary>
+                <div class="ea-split"><div class="row head"><span>Category</span><span>Received</span><span>Spent</span><span>Available</span></div>${rowsHtml || '<div class="row"><span>No categories yet</span></div>'}</div></details></div>`;
+            return receivedCard
+                + eaKpi('Available cash', eaFmt(t.balance), 'Ready to spend', t.balance < 0 ? 'bad' : 'good')
+                + eaKpi('Total spent', eaFmt(t.orgSpent), 'This month ' + eaFmt(m.orgSpent))
+                + eaKpi('Pending confirmation', eaFmt(t.pendingTransfers), t.pendingTransferCount ? t.pendingTransferCount + ' transfer' + (t.pendingTransferCount === 1 ? '' : 's') + ' waiting' : 'Nothing waiting', t.pendingTransferCount ? 'warn' : '');
         }
 
         function eaFundConfCell(f) {
@@ -5477,7 +5580,7 @@
                 rows.push({ d: f.date, c: f.createdAt || '', ref: f.id, type: 'Funding', cat: 'All funds', desc: f.purpose || EA_FUND_TYPES[f.type], amt, status: st, eff: eaFundCounts(f) ? amt : 0 });
                 if (f.type !== 'adjustment') {
                     const al = eaFundAlloc(f);
-                    EA_CAT_KEYS.forEach(k => { if (al[k] > 0) rows.push({ d: f.date, c: (f.createdAt || '') + '~', ref: f.id, type: 'Allocation', cat: EA_CATS[k], desc: 'Allocated from ' + f.id, amt: al[k], status: st, eff: 0 }); });
+                    EA_ALL_KEYS.forEach(k => { if (al[k] > 0) rows.push({ d: f.date, c: (f.createdAt || '') + '~', ref: f.id, type: 'Allocation', cat: EA_CATS[k], desc: 'Allocated from ' + f.id, amt: al[k], status: st, eff: 0 }); });
                 }
             });
             EA.vouchers.forEach(v => {
@@ -5493,6 +5596,10 @@
         }
         function renderEATxns() {
             if (!byId('eaTxBody')) return;
+            const cs = byId('eaTxCat'), keep = cs.value;
+            cs.innerHTML = '<option value="">All categories</option>' + [...EA_ALL_KEYS.map(eaCatLabel), 'Unallocated'].map(n => `<option>${esc(n)}</option>`).join('');
+            cs.value = [...cs.options].some(o => o.value === keep) ? keep : '';
+            eaCrFill();
             const type = byId('eaTxType').value, cat = byId('eaTxCat').value, q = byId('eaTxSearch').value.trim().toLowerCase();
             const list = eaTxnHistory().filter(r => (!type || r.type === type) && (!cat || r.cat.includes(cat)) && (!q || [r.ref, r.desc, r.cat].join(' ').toLowerCase().includes(q))).reverse().slice(0, 200);
             byId('eaTxBody').innerHTML = list.length ? list.map(r => `<tr${r.vid ? ` style="cursor:pointer" onclick="eaOpenVoucher('${esc(r.vid)}')"` : ''}>
@@ -5502,19 +5609,25 @@
         }
 
         // ---------- allocation inputs on the funding form ----------
-        function eaAllocValues() { const g = id => eaNum(byId(id).value); return { petty: g('eaAllocPetty'), general: g('eaAllocGeneral'), fuel: g('eaAllocFuel') }; }
+        function eaRenderAllocFields() {
+            const box = byId('eaAllocFields'); if (!box) return;
+            if ([...box.querySelectorAll('input')].map(i => i.dataset.key).join(',') === EA_CAT_KEYS.join(',')) return;
+            box.innerHTML = EA_CAT_KEYS.map(k => `<div class="form-group"><label>${esc(EA_CATS[k])}</label><div class="input-with-icon"><span>₵</span><input type="number" class="ea-alloc-in" data-key="${esc(k)}" step="0.01" min="0" placeholder="0.00" /></div></div>`).join('');
+        }
+        function eaAllocValues() { const o = {}; EA_CAT_KEYS.forEach(k => { o[k] = 0; }); document.querySelectorAll('#eaAllocFields .ea-alloc-in').forEach(i => { o[i.dataset.key] = eaNum(i.value); }); return o; }
         function eaAllocSummary() {
             const amt = eaRound(eaNum(byId('eaFundAmt').value)), a = eaAllocValues();
-            const sum = eaRound(a.petty + a.general + a.fuel), rest = eaRound(amt - sum), bad = sum > amt + 0.005 || EA_CAT_KEYS.some(k => a[k] < 0);
+            const sum = eaRound(EA_CAT_KEYS.reduce((x, k) => x + a[k], 0)), rest = eaRound(amt - sum), bad = sum > amt + 0.005 || EA_CAT_KEYS.some(k => a[k] < 0);
             byId('eaAllocSummary').innerHTML = `<div><span class="stat-label">Total allocated</span><br><strong>${eaFmt(sum)}</strong> of ${eaFmt(amt)}</div>
                 <div class="ea-words" style="${bad ? 'color:#b91c1c;font-style:normal;font-weight:600;' : ''}">${bad ? 'Allocations are more than the amount being funded' : rest > 0.004 ? eaFmt(rest) + ' will stay Unallocated until you allocate it' : amt > 0 ? 'Fully allocated' : ''}</div>`;
         }
 
         // ---------- reallocation (Accountant authorises) ----------
-        function eaReallocOptions() { return [...EA_CAT_KEYS, 'unalloc'].map(k => `<option value="${k}">${esc(eaCatLabel(k))}</option>`).join(''); }
+        function eaReallocKeys() { const b = eaCatBalances(); return [...EA_CAT_KEYS, ...EA_ALL_KEYS.filter(k => !EA_CAT_KEYS.includes(k) && Math.abs(b[k]) > 0.004), 'unalloc']; }
+        function eaReallocOptions() { return eaReallocKeys().map(k => `<option value="${esc(k)}">${esc(eaCatLabel(k))}${EA_CAT_KEYS.includes(k) || k === 'unalloc' ? '' : ' (hidden)'}</option>`).join(''); }
         function eaReallocInfo() {
             const b = eaCatBalances();
-            byId('eaReallocInfo').innerHTML = 'Available now — ' + [...EA_CAT_KEYS, 'unalloc'].map(k => `${esc(eaCatLabel(k))}: <strong>${eaFmt(b[k])}</strong>`).join(' · ');
+            byId('eaReallocInfo').innerHTML = 'Available now — ' + eaReallocKeys().map(k => `${esc(eaCatLabel(k))}: <strong>${eaFmt(b[k])}</strong>`).join(' · ');
         }
         function eaOpenRealloc() {
             if (eaDeny('funds', 'reallocate funds')) return;
@@ -5542,7 +5655,8 @@
         // ---------- fund selection on the expense form ----------
         function eaFillFundSelect(sel) {
             const b = eaCatBalances();
-            byId('eaExpFund').innerHTML = '<option value="">Select fund…</option>' + EA_CAT_KEYS.map(k => `<option value="${k}">${esc(EA_CATS[k])} — available ${eaFmt(b[k])}</option>`).join('');
+            const keys = sel && EA_CATS[sel] && !EA_CAT_KEYS.includes(sel) ? [...EA_CAT_KEYS, sel] : EA_CAT_KEYS;
+            byId('eaExpFund').innerHTML = '<option value="">Select fund…</option>' + keys.map(k => `<option value="${k}">${esc(EA_CATS[k])} — available ${eaFmt(b[k])}</option>`).join('');
             byId('eaExpFund').value = sel && EA_CATS[sel] ? sel : '';
         }
         function eaUpdateFundLine() {
@@ -5557,6 +5671,116 @@
         }
 
         // ---------- administrator: reset the Expense Module ----------
+        function eaCatUsed(key) {
+            return EA.funds.some(f => (f.allocations && eaNum(f.allocations[key]) > 0) || f.fromCat === key || f.toCat === key) || EA.vouchers.some(v => v.fund === key);
+        }
+        function eaRenderCatModal() {
+            const b = eaCatBalances();
+            byId('eaCatList').innerHTML = eaCatList().map(c => `<div class="ea-catrow"><span class="nm">${esc(c.label)}${c.active === false ? ' <span class="exp-by">(hidden)</span>' : ''}</span>
+                <span class="bl">Balance ${eaFmt(b[c.key] || 0)}</span>
+                ${c.active === false ? `<button class="btn-outline" type="button" onclick="eaCatRestore('${esc(c.key)}')">Restore</button>` : ''}
+                <button class="btn-danger" type="button" onclick="eaCatRemove('${esc(c.key)}')"><i class="fas fa-trash"></i> Delete</button></div>`).join('') || '<p class="exp-by">No categories</p>';
+        }
+        function eaOpenCats() {
+            if (currentRole !== 'admin') { showNotification('Not allowed', 'Only the Administrator can manage spending categories', 'warning'); return; }
+            byId('eaCatName').value = ''; eaRenderCatModal(); byId('eaCatModal').classList.add('active');
+        }
+        async function eaSaveCats(list, summary) {
+            if (currentRole !== 'admin') throw new Error('Only the Administrator can manage spending categories');
+            const batch = fbDb.batch();
+            batch.set(fbDb.collection('ea_meta').doc('settings'), { categories: list, updatedBy: eaMe(), updatedAt: eaNow() }, { merge: true });
+            batch.set(fbDb.collection('ea_audit').doc(), eaAuditObj({ action: 'categories', entity: 'settings', entityId: 'categories', ref: 'Spending categories', summary }));
+            await batch.commit();
+        }
+        async function eaCatAdd(ev) {
+            ev.preventDefault();
+            const name = byId('eaCatName').value.trim().replace(/\s+/g, ' ');
+            if (!name) return;
+            const cur = eaCatList().map(c => ({ ...c }));
+            if (cur.some(c => c.label.toLowerCase() === name.toLowerCase())) { showNotification('Already exists', name + ' is already a category', 'warning'); return; }
+            cur.push({ key: 'c' + Date.now().toString(36), label: name, active: true });
+            try { await eaSaveCats(cur, `Spending category “${name}” added`); byId('eaCatName').value = ''; showNotification('Category added', name, 'success'); } catch (e) { eaFail(e); }
+        }
+        async function eaCatRemove(key) {
+            const cur = eaCatList().map(c => ({ ...c })), c = cur.find(x => x.key === key); if (!c) return;
+            const bal = eaCatBalances()[key] || 0;
+            if (Math.abs(bal) > 0.004) { showNotification('Still has money', `${c.label} holds ${eaFmt(bal)}. Ask the Accountant to reallocate it to another category first.`, 'error'); return; }
+            const used = eaCatUsed(key);
+            if (!confirm(used ? `Hide “${c.label}”?\n\nIt has past records, so it is hidden from new entries and kept in old reports.` : `Delete “${c.label}” for good?`)) return;
+            try {
+                if (used) { c.active = false; await eaSaveCats(cur, `Spending category “${c.label}” hidden (has past records)`); showNotification('Category hidden', c.label + ' can no longer be used, past records are kept', 'success'); }
+                else { await eaSaveCats(cur.filter(x => x.key !== key), `Spending category “${c.label}” deleted`); showNotification('Category deleted', c.label, 'success'); }
+            } catch (e) { eaFail(e); }
+        }
+        async function eaCatRestore(key) {
+            const cur = eaCatList().map(c => ({ ...c })), c = cur.find(x => x.key === key); if (!c) return;
+            c.active = true;
+            try { await eaSaveCats(cur, `Spending category “${c.label}” restored`); } catch (e) { eaFail(e); }
+        }
+
+        // ---------- category statements: daily / weekly / monthly ----------
+        function eaCrRange(kind, ds) {
+            const d = new Date(ds + 'T12:00:00');
+            if (kind === 'day') return { from: ds, to: ds };
+            if (kind === 'week') { const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const sun = new Date(mon); sun.setDate(mon.getDate() + 6); return { from: eaIso(mon), to: eaIso(sun) }; }
+            return { from: eaIso(new Date(d.getFullYear(), d.getMonth(), 1, 12)), to: eaIso(new Date(d.getFullYear(), d.getMonth() + 1, 0, 12)) };
+        }
+        function eaCatMoves(k) {
+            const m = [];
+            EA.funds.forEach(f => {
+                const amt = eaNum(f.amount);
+                if (eaFundCounts(f)) { const a = eaFundAlloc(f)[k]; if (a) m.push({ d: f.date, c: f.createdAt || '', ref: f.id, txt: (f.type === 'adjustment' ? 'Balance correction' : 'Funding') + (f.purpose ? ' — ' + f.purpose : ''), inn: a, out: 0 }); }
+                else if (f.type === 'realloc' && f.status !== 'void') {
+                    if (f.toCat === k) m.push({ d: f.date, c: f.createdAt || '', ref: f.id, txt: 'Reallocated in from ' + eaCatLabel(f.fromCat) + (f.purpose ? ' — ' + f.purpose : ''), inn: amt, out: 0 });
+                    if (f.fromCat === k) m.push({ d: f.date, c: f.createdAt || '', ref: f.id, txt: 'Reallocated out to ' + eaCatLabel(f.toCat) + (f.purpose ? ' — ' + f.purpose : ''), inn: 0, out: amt });
+                }
+            });
+            eaSpendVouchers().forEach(v => {
+                if ((v.source === 'org' || !v.source) && (EA_CATS[v.fund] ? v.fund : 'unalloc') === k)
+                    m.push({ d: v.date, c: v.createdAt || '', ref: v.voucherNo, txt: v.description + (eaRecipientsText(v) ? ' — ' + eaRecipientsText(v) : '') + (v.status === 'pending' ? ' (awaiting approval)' : ''), inn: 0, out: eaNum(v.total) });
+            });
+            return m.sort((a, b) => (a.d || '').localeCompare(b.d || '') || a.c.localeCompare(b.c));
+        }
+        function eaCatLedger(k, r) {
+            const mv = eaCatMoves(k), from = r.from || '0000-01-01', to = r.to || '9999-12-31';
+            const open = eaRound(mv.filter(x => (x.d || '') < from).reduce((s, x) => s + x.inn - x.out, 0));
+            let bal = open, tin = 0, tout = 0; const rows = [['', '', 'Balance brought forward', '', '', open]];
+            mv.filter(x => (x.d || '') >= from && (x.d || '') <= to).forEach(x => { bal = eaRound(bal + x.inn - x.out); tin += x.inn; tout += x.out; rows.push([formatDate(x.d), x.ref, x.txt, x.inn || '', x.out || '', bal]); });
+            return { rows, open, tin: eaRound(tin), tout: eaRound(tout), close: bal, count: rows.length - 1 };
+        }
+        const EA_CR_HEAD = ['Date', 'Reference', 'Details', 'Money in', 'Spent / out', 'Balance'];
+        function eaBuildCatReport(key, kind, ds) {
+            const r = eaCrRange(kind, ds), kindName = { day: 'Daily', week: 'Weekly', month: 'Monthly' }[kind];
+            const ledgerTable = (k) => { const L = eaCatLedger(k, r); return { title: eaCatLabel(k), headers: EA_CR_HEAD, money: [3, 4, 5], rows: L.rows, foot: ['Total', '', '', L.tin, L.tout, L.close], L }; };
+            const sub = (kind === 'day' ? 'Day: ' + formatDate(ds) : 'Period: ' + eaWeekLabel(r));
+            if (key && key !== 'all') {
+                const T = ledgerTable(key);
+                return { title: `${kindName} statement — ${eaCatLabel(key)}`, sub, headers: T.headers, money: T.money, rows: T.rows, foot: T.foot, signoff: true,
+                    note: `Opening ${eaFmt(T.L.open)} + received ${eaFmt(T.L.tin)} − spent ${eaFmt(T.L.tout)} = closing ${eaFmt(T.L.close)}.` };
+            }
+            const ks = [...EA_ALL_KEYS.filter(k => EA_CAT_KEYS.includes(k) || eaCatMoves(k).length), 'unalloc'].filter((k, i, a) => a.indexOf(k) === i);
+            const tabs = ks.map(ledgerTable).filter((t, i) => t.L.count || Math.abs(t.L.open) > 0.004 || EA_CAT_KEYS.includes(ks[i]));
+            const sumRows = tabs.map(t => [t.title, t.L.open, t.L.tin, t.L.tout, t.L.close]);
+            return { title: `${kindName} statement — all spending categories`, sub, headers: ['Category', 'Opening balance', 'Money in', 'Spent / out', 'Closing balance'], money: [1, 2, 3, 4], rows: sumRows,
+                foot: ['Total', eaSumRows(sumRows, 1), eaSumRows(sumRows, 2), eaSumRows(sumRows, 3), eaSumRows(sumRows, 4)], signoff: true,
+                extra: tabs.filter(t => t.L.count).map(t => ({ title: t.title, headers: t.headers, money: t.money, rows: t.rows, foot: t.foot })) };
+        }
+        function eaCrFill() {
+            const sel = byId('eaCrCat'), cur = sel.value;
+            sel.innerHTML = '<option value="all">All categories</option>' + EA_ALL_KEYS.map(k => `<option value="${esc(k)}">${esc(EA_CATS[k])}${EA_CAT_KEYS.includes(k) ? '' : ' (hidden)'}</option>`).join('');
+            sel.value = [...sel.options].some(o => o.value === cur) ? cur : 'all';
+            if (!byId('eaCrDate').value) byId('eaCrDate').value = eaToday();
+            byId('eaCrDateLabel').textContent = { day: 'Day', week: 'Any day in the week', month: 'Any day in the month' }[byId('eaCrKind').value];
+        }
+        function eaCrShow(thenPrint) {
+            eaCrFill();
+            const ds = byId('eaCrDate').value || eaToday();
+            const rep = eaBuildCatReport(byId('eaCrCat').value, byId('eaCrKind').value, ds);
+            EA.reportCur = rep;
+            byId('eaReportOut').innerHTML = `<h3 style="margin-bottom:2px;">${esc(rep.title)}</h3><p class="page-subtitle" style="margin-bottom:12px;">${esc(rep.sub)}</p><div class="table-wrap">${eaReportFull(rep)}</div>${rep.note ? `<p class="page-subtitle" style="margin-top:12px;">${esc(rep.note)}</p>` : ''}`;
+            if (thenPrint) eaPrintRep(rep); else byId('eaReportOut').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
         let eaResetBusy = false;
         function eaOpenResetModule() {
             if (currentRole !== 'admin') { showNotification('Not allowed', 'Only the Administrator can reset the Expense Module', 'warning'); return; }
@@ -5601,6 +5825,7 @@
         function renderEAOverview() {
             const t = eaTotals(), m = eaTotals(eaMonthRange(0));
             byId('eaStats').innerHTML = eaDashboardCards(t, m);
+            byId('eaStrip').innerHTML = `<span>Main Accountant cash: <b>${eaFmt(t.mainBalance)}</b></span>` + (t.outstanding > 0.005 ? `<span>Owed to Expense Accountant: <b>${eaFmt(t.outstanding)}</b></span>` : '');
 
             const attn = [];
             if (t.pendingCount) attn.push(`<a onclick="eaGoVouchers('pending')"><i class="fas fa-hourglass-half"></i> ${t.pendingCount} expense${t.pendingCount > 1 ? 's' : ''} waiting for approval</a>`);
@@ -5976,7 +6201,7 @@
             });
             const total = eaRound(rows.reduce((s, r) => s + r.amt, 0));
             if (source === 'org') {
-                if (!EA_CATS[fund]) { showNotification('Choose a fund', 'Pick Petty Cash, General Expenses or Fuel — the expense is deducted from that fund', 'warning'); return; }
+                if (!EA_CAT_KEYS.includes(fund) && !(old && old.fund === fund && EA_CATS[fund])) { showNotification('Choose a fund', 'Pick the spending category — the expense is deducted from that fund', 'warning'); return; }
                 const bal = eaCatBalances()[fund] + (old && (old.source === 'org' || !old.source) && old.fund === fund ? eaNum(old.total) : 0);
                 fundBal = eaRound(bal);
                 if (total > bal + 0.005) { showNotification('Not enough in ' + EA_CATS[fund], `This expense is ${eaFmt(total)} but only ${eaFmt(bal)} is available in ${EA_CATS[fund]}. Ask the Accountant to fund or reallocate money first.`, 'error'); return; }
@@ -6044,7 +6269,7 @@
             else info.style.display = 'none';
             const showAlloc = t === 'transfer' || t === 'opening' || t === 'other';
             byId('eaAllocBlock').style.display = showAlloc ? '' : 'none';
-            if (showAlloc) eaAllocSummary();
+            if (showAlloc) { eaRenderAllocFields(); eaAllocSummary(); }
         }
         function eaOpenFund(type) {
             if (eaDeny('funds', 'record funds')) return;
@@ -6067,8 +6292,8 @@
             if (hasAlloc) {
                 const a = eaAllocValues();
                 if (EA_CAT_KEYS.some(k => a[k] < 0)) { showNotification('Check allocation', 'Allocations cannot be negative', 'warning'); return; }
-                alloc = { petty: eaRound(a.petty), general: eaRound(a.general), fuel: eaRound(a.fuel) };
-                const sum = eaRound(alloc.petty + alloc.general + alloc.fuel);
+                alloc = {}; EA_CAT_KEYS.forEach(k => { alloc[k] = eaRound(a[k]); });
+                const sum = eaRound(EA_CAT_KEYS.reduce((x, k) => x + alloc[k], 0));
                 if (sum > amount + 0.005) { showNotification('Allocation too large', `Petty Cash + General Expenses + Fuel (${eaFmt(sum)}) is more than the amount being funded (${eaFmt(amount)})`, 'error'); return; }
             }
             if (!purpose || (ui.recv && !receiver)) { showNotification('Missing details', ui.recv ? 'Purpose and the receiving Expense Accountant are required' : 'A description is required', 'warning'); return; }
@@ -6382,9 +6607,9 @@
                 const rows = Object.keys(m).sort().map(k => { const s = m[k]; return [new Date(k + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }), s.n, eaRound(s.org), eaRound(s.main), eaRound(s.per), eaRound(s.oth), eaRound(s.org + s.main + s.per + s.oth), eaRound(s.in)]; });
                 return { title: 'Monthly expense summary', headers: ['Month', 'Vouchers', 'Expense Acct cash', 'Main Acct cash', 'Personal funds', 'Other source', 'Total spent', 'Funds given to Expense Acct'], money: [2, 3, 4, 5, 6, 7], rows, foot: ['Total', eaSumRows(rows, 1), eaSumRows(rows, 2), eaSumRows(rows, 3), eaSumRows(rows, 4), eaSumRows(rows, 5), eaSumRows(rows, 6), eaSumRows(rows, 7)] };
             } },
-            'fund-cats': { label: 'Fund categories — Petty Cash / General / Fuel', build(r) {
+            'fund-cats': { label: 'Spending categories — summary', build(r) {
                 const inR = eaRange(r), b = eaCatBalances(), rows = [];
-                [...EA_CAT_KEYS, 'unalloc'].forEach(k => {
+                [...EA_ALL_KEYS, 'unalloc'].forEach(k => {
                     let credited = 0, moved = 0, spent = 0;
                     EA.funds.forEach(f => {
                         if (eaFundCounts(f) && inR(f.date)) credited += eaFundAlloc(f)[k];
@@ -6393,7 +6618,7 @@
                     eaSpendVouchers().filter(v => (v.source === 'org' || !v.source) && inR(v.date) && (EA_CATS[v.fund] ? v.fund : 'unalloc') === k).forEach(v => { spent += eaNum(v.total); });
                     rows.push([eaCatLabel(k), eaRound(credited), eaRound(moved), eaRound(spent), b[k]]);
                 });
-                return { title: 'Fund categories — Petty Cash / General / Fuel', headers: ['Fund', 'Funded (confirmed)', 'Reallocated in / (out)', 'Spent', 'Balance now'], money: [1, 2, 3, 4], rows,
+                return { title: 'Spending categories — summary', headers: ['Fund', 'Funded (confirmed)', 'Reallocated in / (out)', 'Spent', 'Balance now'], money: [1, 2, 3, 4], rows,
                     foot: ['Total', eaSumRows(rows, 1), eaSumRows(rows, 2), eaSumRows(rows, 3), eaSumRows(rows, 4)], note: 'Funded / reallocated / spent follow the dates chosen; “Balance now” is the all-time available balance of each fund.' };
             } },
             'main-vs-ea': { label: 'Main Accountant vs. Expense Accountant reconciliation', build(r) {
@@ -6451,7 +6676,7 @@
         // ============================================================
         byId('eaReportSel').innerHTML = Object.keys(EA_REPORTS).map(k => `<option value="${k}">${esc(EA_REPORTS[k].label)}</option>`).join('');
         document.querySelectorAll('.ea-tab').forEach(b => b.addEventListener('click', () => eaSetTab(b.dataset.tab)));
-        document.querySelectorAll('#eaFundModal,#eaExpenseModal,#eaVoucherModal,#eaPersonModal,#eaProfileModal,#eaReimbModal,#eaSettingsModal,#eaFileModal,#eaReallocModal').forEach(m =>
+        document.querySelectorAll('#eaFundModal,#eaExpenseModal,#eaVoucherModal,#eaPersonModal,#eaProfileModal,#eaReimbModal,#eaSettingsModal,#eaFileModal,#eaReallocModal,#eaCatModal').forEach(m =>
             m.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeEAModal(m.id))));
         byId('eaAddFundBtn').addEventListener('click', () => eaOpenFund('other'));
         byId('eaAddExpenseBtn').addEventListener('click', () => eaOpenExpense());
@@ -6495,11 +6720,17 @@
         ['eaAuditEntity', 'eaAuditSearch'].forEach(id => byId(id).addEventListener('input', renderEAAudit));
         byId('eaRunReport').addEventListener('click', eaRunReport);
         byId('eaExpFund').addEventListener('change', eaUpdateFundLine);
-        ['eaAllocPetty', 'eaAllocGeneral', 'eaAllocFuel'].forEach(id => byId(id).addEventListener('input', eaAllocSummary));
+        byId('eaAllocFields').addEventListener('input', eaAllocSummary);
         byId('eaReallocForm').addEventListener('submit', eaSaveRealloc);
         ['eaReFrom', 'eaReTo'].forEach(id => byId(id).addEventListener('change', eaReallocInfo));
         ['eaTxType', 'eaTxCat', 'eaTxSearch'].forEach(id => byId(id).addEventListener('input', renderEATxns));
         byId('eaResetModuleBtn').addEventListener('click', eaOpenResetModule);
+        byId('eaManageCatsBtn').addEventListener('click', eaOpenCats);
+        byId('eaCatForm').addEventListener('submit', eaCatAdd);
+        byId('eaCrShow').addEventListener('click', () => eaCrShow(false));
+        byId('eaCrPrint').addEventListener('click', () => eaCrShow(true));
+        byId('eaCrKind').addEventListener('change', eaCrFill);
+        eaCrFill();
         byId('eaResetGo').addEventListener('click', eaRunResetModule);
         ['eaResetClose', 'eaResetCancel'].forEach(id => byId(id).addEventListener('click', () => { if (!eaResetBusy) byId('eaResetModal').classList.remove('active'); }));
 
