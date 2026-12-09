@@ -444,12 +444,21 @@
         .stat-label { font-size: 12px; font-weight: 500; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.5px; }
         .stat-info h3 { font-size: 24px; font-weight: 700; line-height: 1.2; }
         .stat-amount { font-size: 14px; font-weight: 600; color: var(--gray-600); }
+        /* Main dashboard cards: icon left, label / count / amount stacked, nothing squeezed or broken into pieces */
+        #statsGrid .stat-card { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "icon info" "icon amount"; column-gap: 14px; row-gap: 3px; align-items: center; min-width: 0; }
+        #statsGrid .stat-icon { grid-area: icon; align-self: start; }
+        #statsGrid .stat-info { grid-area: info; min-width: 0; }
+        #statsGrid .stat-label { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #statsGrid .stat-amount { grid-area: amount; white-space: nowrap; font-size: 15px; color: var(--gray-700); overflow: hidden; text-overflow: ellipsis; }
+        @media (min-width: 1201px) { #statsGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (min-width: 1640px) { #statsGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
         /* ===== Dashboard Layout ===== */
         .dashboard-layout {
             display: grid;
-            grid-template-columns: 2fr 1fr;
+            grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
             gap: 24px;
+            align-items: start;
         }
 
         .dashboard-main, .dashboard-sidebar { display: flex; flex-direction: column; gap: 24px; }
@@ -476,7 +485,7 @@
         .card-body { padding: 20px 24px; }
 
         /* ===== Activity ===== */
-        .activity-timeline { max-height: 320px; overflow-y: auto; }
+        .activity-timeline { max-height: 520px; overflow-y: auto; }
 
         .activity-item {
             display: flex;
@@ -504,8 +513,9 @@
         .activity-dot.cleared { background: var(--success-bg); color: var(--success); }
         .activity-dot.overdue { background: var(--danger-bg); color: var(--danger); }
 
-        .activity-content { flex: 1; }
-        .activity-content .title { font-size: 14px; font-weight: 500; }
+        .activity-content { flex: 1; min-width: 0; }
+        .activity-content .title { font-size: 14px; font-weight: 500; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; overflow-wrap: anywhere; line-height: 1.5; }
+        .activity-content .title .status-badge { margin-left: auto; flex-shrink: 0; }
         .activity-content .title strong { font-weight: 600; }
         .activity-content .meta { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
 
@@ -1143,6 +1153,7 @@
 
         /* ===== EXPENSE ACCOUNTABILITY ===== */
         body.ro-funds .funds-edit, body.ro-approve .approve-edit { display: none !important; }
+        body.has-funds .selffund-only, body.ro-selffund .selffund-only { display: none !important; }
         .ea-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--gray-200); margin-bottom: 20px; overflow-x: auto; }
         .ea-tab { padding: 10px 16px; border: none; background: none; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--gray-500); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; display: flex; gap: 8px; align-items: center; transition: var(--transition); }
         .ea-tab:hover { color: var(--gray-800); }
@@ -1224,9 +1235,9 @@
         .ea-split .row > span:first-child { overflow-wrap: break-word; }
         .ea-strip { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--gray-600); margin: -4px 0 16px; }
         .ea-strip b { color: inherit; font-weight: 700; }
-        .ea-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-        .ea-chip { background: #fff; border: 1px solid var(--gray-200); border-radius: 999px; padding: 6px 14px; font-size: 13px; }
-        .ea-chip b { margin-left: 4px; }
+        .ea-fchips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+        .ea-fchip { background: #fff; border: 1px solid var(--gray-200); border-radius: 999px; padding: 6px 14px; font-size: 13px; }
+        .ea-fchip b { margin-left: 4px; }
         .ea-help { margin-bottom: 16px; font-size: 13px; color: var(--gray-600); }
         .ea-help summary { cursor: pointer; font-weight: 600; color: var(--gray-600); }
         .ea-catrow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--gray-100); flex-wrap: wrap; }
@@ -1636,6 +1647,7 @@
                 <div class="page-header">
                     <div><h2>Expenses</h2><p class="page-subtitle">Record what was spent, who was paid and where the money came from</p></div>
                     <div class="page-actions">
+                        <button class="btn-outline" id="eaApprovalBtn" type="button" style="display:none;"></button>
                         <button class="btn-outline" id="eaManageCatsBtn" type="button" style="display:none;"><i class="fas fa-tags"></i> Spending Categories</button>
                         <button class="btn-danger" id="eaResetModuleBtn" type="button" style="display:none;"><i class="fas fa-rotate-left"></i> Reset Expense Module</button>
                         <button class="btn-outline" id="eaSettingsBtn" type="button" style="display:none;"><i class="fas fa-sliders"></i> Voucher Settings</button>
@@ -1713,6 +1725,8 @@
                         </table></div>
                     </div>
                     <div class="card" style="margin-bottom:20px;"><div class="card-body"><div class="ea-btnrow">
+                        <button class="btn-primary selffund-only" type="button" onclick="eaOpenFund('other')"><i class="fas fa-circle-plus"></i> Fund my account</button>
+                        <button class="btn-outline selffund-only" type="button" onclick="eaOpenRealloc()"><i class="fas fa-sitemap"></i> Allocate my money to categories</button>
                         <button class="btn-primary funds-edit" type="button" onclick="eaOpenFund('main_in')"><i class="fas fa-vault"></i> Cash I have at hand</button>
                         <button class="btn-primary funds-edit" type="button" onclick="eaOpenFund('transfer')"><i class="fas fa-hand-holding-dollar"></i> Transfer to Expense Account</button>
                         <button class="btn-outline funds-edit" type="button" onclick="eaOpenRealloc()"><i class="fas fa-right-left"></i> Reallocate between funds</button>
@@ -1775,6 +1789,27 @@
                             <div class="filter-item"><button class="btn-primary" type="button" id="eaCrShow"><i class="fas fa-play"></i> Show</button></div>
                             <div class="filter-item"><button class="btn-outline" type="button" id="eaCrPrint"><i class="fas fa-print"></i> Print</button></div>
                         </div>
+                    </div></div>
+                    <div class="card" style="margin-bottom:20px;"><div class="card-body">
+                        <h3 style="margin-bottom:4px;"><i class="fas fa-file-signature"></i> Honour certificate <span class="exp-by">— expenditure without a receipt</span></h3>
+                        <p class="page-subtitle" style="margin-bottom:12px;">A signed declaration that justifies an expense when no official receipt or invoice could be obtained. Pick an expense to fill it in automatically, or type the details.</p>
+                        <div class="form-grid">
+                            <div class="form-group" style="grid-column:1/-1;"><label>Fill from an expense <span class="exp-by">(optional)</span></label><select id="eaHcVoucher"></select></div>
+                            <div class="form-group"><label>Officer making the declaration <span class="required">*</span></label><input type="text" id="eaHcName" maxlength="80" placeholder="Full name" /></div>
+                            <div class="form-group"><label>Designation / position</label><input type="text" id="eaHcDesig" maxlength="60" placeholder="e.g. Expense Accountant" /></div>
+                            <div class="form-group"><label>Amount (GHS) <span class="required">*</span></label><div class="input-with-icon"><span>₵</span><input type="number" id="eaHcAmt" step="0.01" min="0.01" /></div></div>
+                            <div class="form-group"><label>Date of expenditure <span class="required">*</span></label><input type="date" id="eaHcDate" /></div>
+                            <div class="form-group"><label>Paid to (person / seller)</label><input type="text" id="eaHcPayee" maxlength="100" placeholder="Name of who received the money" /></div>
+                            <div class="form-group"><label>Voucher / reference no.</label><input type="text" id="eaHcRef" maxlength="40" placeholder="Optional" /></div>
+                            <div class="form-group" style="grid-column:1/-1;"><label>What the money was spent on <span class="required">*</span></label><textarea id="eaHcPurpose" rows="2" maxlength="300" style="width:100%;" placeholder="e.g. Purchase of 2 bags of cement for the warehouse repair"></textarea></div>
+                            <div class="form-group"><label>Why there is no receipt <span class="required">*</span></label><select id="eaHcReason"><option>The seller or service provider does not issue receipts</option><option>Informal market or roadside purchase</option><option>Transport fare on commercial vehicles</option><option>Payment to casual labour or an individual</option><option>The receipt was lost or damaged</option><option>Other (explain below)</option></select></div>
+                            <div class="form-group"><label>More detail <span class="exp-by">(optional)</span></label><input type="text" id="eaHcReasonText" maxlength="160" placeholder="Anything that helps the approver" /></div>
+                            <div class="form-group"><label>Approving officer — name</label><input type="text" id="eaHcAp" maxlength="60" placeholder="Name" /></div>
+                            <div class="form-group"><label>Approving officer — title</label><input type="text" id="eaHcApT" maxlength="60" placeholder="Director" /></div>
+                            <div class="form-group"><label>Witness — name <span class="exp-by">(optional)</span></label><input type="text" id="eaHcWit" maxlength="60" placeholder="Name" /></div>
+                            <div class="form-group"><label>Place</label><input type="text" id="eaHcPlace" maxlength="60" placeholder="e.g. Accra" /></div>
+                        </div>
+                        <div class="ea-btnrow" style="margin-top:6px;"><button class="btn-primary" type="button" id="eaHcPrint"><i class="fas fa-print"></i> Print honour certificate</button></div>
                     </div></div>
                     <div class="card" style="margin-bottom:20px;"><div class="card-body">
                         <div class="ea-btnrow" style="margin-bottom:16px;">
@@ -2347,7 +2382,7 @@
                     <div class="form-group" style="grid-column:1/-1;"><label>Logo</label><input type="file" id="eaSetLogo" accept="image/*" />
                         <div class="ea-chips" id="eaLogoPreview"></div></div>
                     <div class="form-group" style="grid-column:1/-1;"><label style="display:flex;align-items:center;gap:8px;font-weight:500;">
-                        <input type="checkbox" id="eaSetApproval" style="width:auto;" /> Vouchers need Director/Administrator approval</label></div>
+                        <input type="checkbox" id="eaSetApproval" style="width:auto;" /> Vouchers need Director/Administrator approval <span class="exp-by">(only the Administrator can change this)</span></label></div>
                 </div>
                 <div class="form-actions"><button type="button" class="btn-secondary" data-close>Cancel</button><button type="submit" class="btn-primary">Save Settings</button></div>
             </form>
@@ -2430,7 +2465,7 @@
         const ROLES = {
             admin:              { label: 'Administrator',      view: [...ALL_PAGES, 'users'], edit: ['approve'] },
             accountant:         { label: 'Accountant',         view: ALL_PAGES,               edit: ['cheques', 'expenses', 'funds'] },
-            expense_accountant: { label: 'Expense Accountant', view: ['accountability', 'expenses'], edit: ['expenses', 'confirmfunds'] },
+            expense_accountant: { label: 'Expense Accountant', view: ['accountability', 'expenses'], edit: ['expenses', 'confirmfunds', 'selffund'] },
             viewer:             { label: 'Viewer',             view: ALL_PAGES,               edit: [] },
             pending:            { label: 'No access',          view: [],                      edit: [] }
         };
@@ -2601,6 +2636,8 @@
             document.body.classList.toggle('ro-expenses', signedIn && !canEdit('expenses'));
             document.body.classList.toggle('ro-funds', signedIn && !canEdit('funds'));
             document.body.classList.toggle('ro-approve', signedIn && !canEdit('approve'));
+            document.body.classList.toggle('has-funds', signedIn && canEdit('funds'));
+            document.body.classList.toggle('ro-selffund', signedIn && !canEdit('selffund'));
             document.querySelectorAll('.nav-link').forEach(l => { l.style.display = canView(l.dataset.page) ? '' : 'none'; });
             updateLegacyNav();
             const frc = byId('factoryResetCard'); if (frc) frc.style.display = (signedIn && currentRole === 'admin') ? '' : 'none';
@@ -3624,14 +3661,16 @@
                     tr { page-break-inside: avoid; }
                     thead { display: table-header-group; }
                     @page { margin: 12mm; }
-                </style></head><body>
+                    .pw { display: flex; flex-direction: column; min-height: 257mm; } .pc { flex: 1 0 auto; }
+                    .credit { flex: none; text-align: center; font-size: 9px; color: #6b7280; letter-spacing: .3px; padding-top: 4px; margin-top: 10px; border-top: 1px solid #e5e7eb; }
+                </style></head><body><div class="pw"><div class="pc">
                 <h1>${esc(list.title)}</h1>
                 <div class="meta">S.A.A Legacy Pharmaceutical &bull; ${rows.length} cheque(s) &bull; Sorted by ${esc(sortLabel)} &bull; Printed ${esc(printedOn)}</div>
                 <table>
                     <thead><tr><th>#</th><th>Type</th><th>Customer / Supplier</th><th>Cheque No.</th><th>Bank</th><th>Due Date</th><th>Amount</th><th>Status</th></tr></thead>
                     <tbody>${body}</tbody>
                     <tfoot><tr><td colspan="6">Total</td><td class="num" colspan="2">${esc(totalStr)}</td></tr></tfoot>
-                </table></body></html>`;
+                </table></div>${eaCreditHTML}</div></body></html>`;
 
             // Print through a hidden iframe (no pop-up blockers to worry about)
             const old = document.getElementById('printFrame');
@@ -5094,7 +5133,7 @@
         window.changeUserRole = changeUserRole;
         window.revokeInvite = revokeInvite;
         window.deleteUserCompletely = deleteUserCompletely;
-        window.eaCatRemove = eaCatRemove; window.eaCatRestore = eaCatRestore;
+        window.eaDeletePerson = eaDeletePerson; window.eaHonourFromVoucher = eaHonourFromVoucher; window.eaCatRemove = eaCatRemove; window.eaCatRestore = eaCatRestore;
 
 
         // ============================================================
@@ -5463,6 +5502,7 @@
             if (sb) sb.style.display = (canEdit('funds') || canEdit('approve')) ? '' : 'none';
             const rb = byId('eaResetModuleBtn'); if (rb) rb.style.display = (currentUser && currentRole === 'admin') ? '' : 'none';
             const cb = byId('eaManageCatsBtn'); if (cb) cb.style.display = (currentUser && currentRole === 'admin') ? '' : 'none';
+            eaRenderApprovalBtn();
             if (state.currentPage !== 'accountability') return;
             ({ overview: renderEAOverview, vouchers: renderEAVouchers, money: renderEAMoney, people: renderEAPeople, reports: () => {}, audit: renderEAAudit })[EA.tab]();
             if (byId('eaVoucherModal').classList.contains('active') && EA.viewId) eaRenderVoucherModal();
@@ -5477,8 +5517,8 @@
         function eaCategoryCards() {
             const b = eaCatBalances(), t = eaTotals();
             const chips = [...EA_ALL_KEYS.filter(k => EA_CAT_KEYS.includes(k) || Math.abs(b[k]) > 0.004), ...(Math.abs(b.unalloc) > 0.004 ? ['unalloc'] : [])]
-                .map(k => `<span class="ea-chip">${esc(eaCatLabel(k))}<b style="${b[k] < 0 ? 'color:#b91c1c' : ''}">${eaFmt(b[k])}</b></span>`).join('');
-            return `<div class="ea-chips" style="grid-column:1/-1;">${chips}${t.pendingTransferCount ? `<span class="ea-chip" style="background:var(--warning-bg);border-color:transparent;">Pending confirmation<b>${eaFmt(t.pendingTransfers)}</b></span>` : ''}</div>`;
+                .map(k => `<span class="ea-fchip">${esc(eaCatLabel(k))}<b style="${b[k] < 0 ? 'color:#b91c1c' : ''}">${eaFmt(b[k])}</b></span>`).join('');
+            return `<div class="ea-fchips" style="grid-column:1/-1;">${chips}${t.pendingTransferCount ? `<span class="ea-fchip" style="background:var(--warning-bg);border-color:transparent;">Pending confirmation<b>${eaFmt(t.pendingTransfers)}</b></span>` : ''}</div>`;
         }
         function eaKpi(label, value, sub, tone) { return `<div class="ea-kpi ${tone || ''}"><div class="k-label">${label}</div><div class="k-value">${value}</div>${sub ? `<div class="k-sub">${sub}</div>` : ''}</div>`; }
         // Slim dashboard: four figures. The spending categories sit INSIDE "Total funds received" (tap to open).
@@ -5630,16 +5670,19 @@
             byId('eaReallocInfo').innerHTML = 'Available now — ' + eaReallocKeys().map(k => `${esc(eaCatLabel(k))}: <strong>${eaFmt(b[k])}</strong>`).join(' · ');
         }
         function eaOpenRealloc() {
-            if (eaDeny('funds', 'reallocate funds')) return;
+            if (!canEdit('funds') && !canEdit('selffund')) { eaDeny('funds', 'reallocate funds'); return; }
             byId('eaReallocForm').reset();
             byId('eaReFrom').innerHTML = eaReallocOptions(); byId('eaReTo').innerHTML = eaReallocOptions();
             byId('eaReFrom').value = 'unalloc'; byId('eaReTo').value = 'petty'; byId('eaReDate').value = eaToday();
+            // The Expense Account user can only allocate money that is still unallocated; moving it between categories is the Accountant's call.
+            if (!canEdit('funds')) { byId('eaReFrom').innerHTML = '<option value="unalloc">Unallocated</option>'; byId('eaReFrom').value = 'unalloc'; }
             eaReallocInfo(); byId('eaReallocModal').classList.add('active');
         }
         async function eaSaveRealloc(ev) {
             ev.preventDefault();
-            if (eaDeny('funds', 'reallocate funds')) return;
+            if (!canEdit('funds') && !canEdit('selffund')) { eaDeny('funds', 'reallocate funds'); return; }
             const from = byId('eaReFrom').value, to = byId('eaReTo').value, amount = eaRound(eaNum(byId('eaReAmt').value)), reason = byId('eaReReason').value.trim();
+            if (!canEdit('funds') && from !== 'unalloc') { showNotification('Not allowed', 'You can only allocate money that is still Unallocated. Ask the Accountant to move money between categories.', 'warning'); return; }
             if (from === to) { showNotification('Check the funds', 'Choose two different funds', 'warning'); return; }
             if (!(amount > 0) || !reason) { showNotification('Missing details', 'An amount above zero and a reason are required', 'warning'); return; }
             if (amount > eaCatBalances()[from] + 0.005) { showNotification('Not enough in ' + eaCatLabel(from), `Only ${eaFmt(eaCatBalances()[from])} is available`, 'error'); return; }
@@ -5770,6 +5813,7 @@
             sel.innerHTML = '<option value="all">All categories</option>' + EA_ALL_KEYS.map(k => `<option value="${esc(k)}">${esc(EA_CATS[k])}${EA_CAT_KEYS.includes(k) ? '' : ' (hidden)'}</option>`).join('');
             sel.value = [...sel.options].some(o => o.value === cur) ? cur : 'all';
             if (!byId('eaCrDate').value) byId('eaCrDate').value = eaToday();
+            eaHcFill();
             byId('eaCrDateLabel').textContent = { day: 'Day', week: 'Any day in the week', month: 'Any day in the month' }[byId('eaCrKind').value];
         }
         function eaCrShow(thenPrint) {
@@ -5779,6 +5823,116 @@
             EA.reportCur = rep;
             byId('eaReportOut').innerHTML = `<h3 style="margin-bottom:2px;">${esc(rep.title)}</h3><p class="page-subtitle" style="margin-bottom:12px;">${esc(rep.sub)}</p><div class="table-wrap">${eaReportFull(rep)}</div>${rep.note ? `<p class="page-subtitle" style="margin-top:12px;">${esc(rep.note)}</p>` : ''}`;
             if (thenPrint) eaPrintRep(rep); else byId('eaReportOut').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ---------- administrator: turn expense approval on / off ----------
+        function eaRenderApprovalBtn() {
+            const b = byId('eaApprovalBtn'); if (!b) return;
+            const on = EA.settings.requireApproval !== false;
+            b.style.display = (currentUser && currentRole === 'admin') ? '' : 'none';
+            b.innerHTML = `<i class="fas fa-toggle-${on ? 'on' : 'off'}" style="color:${on ? 'var(--success)' : 'var(--gray-400)'};"></i> Approval: ${on ? 'ON' : 'OFF'}`;
+            b.title = on ? 'Expenses wait for approval. Click to let them go through without approval.' : 'Expenses go through without approval. Click to require approval.';
+        }
+        async function eaToggleApproval() {
+            if (currentRole !== 'admin') { showNotification('Not allowed', 'Only the Administrator can change this', 'warning'); return; }
+            const on = EA.settings.requireApproval !== false, next = !on;
+            const waiting = EA.vouchers.filter(v => v.status === 'pending');
+            if (!confirm(next ? 'Turn approval ON?\n\nNew expenses will wait for Administrator approval before they count.' : 'Turn approval OFF?\n\nNew expenses will be approved automatically and go straight through.')) return;
+            const approveWaiting = !next && waiting.length && confirm(`${waiting.length} expense(s) are already waiting for approval.\n\nOK = approve them now as well\nCancel = leave them waiting`);
+            try {
+                const batch = fbDb.batch();
+                batch.set(fbDb.collection('ea_meta').doc('settings'), { requireApproval: next, updatedBy: eaMe(), updatedAt: eaNow() }, { merge: true });
+                if (approveWaiting) waiting.forEach(v => batch.update(fbDb.collection('ea_vouchers').doc(v.id), { status: 'approved', approvedBy: eaMe(), approvedByName: eaMeName(), approvedAt: eaNow(), updatedAt: eaNow(), updatedBy: eaMe() }));
+                batch.set(fbDb.collection('ea_audit').doc(), eaAuditObj({ action: 'edit', entity: 'settings', entityId: 'settings', ref: 'Approval setting', summary: `Expense approval turned ${next ? 'ON' : 'OFF'} by ${eaMeName()}${approveWaiting ? ` — ${waiting.length} waiting expense(s) approved` : ''}`, changes: [{ f: 'Approval required', from: String(on), to: String(next) }] }));
+                await batch.commit();
+                showNotification('Approval ' + (next ? 'ON' : 'OFF'), next ? 'New expenses now wait for approval' : 'New expenses go straight through', 'success');
+            } catch (e) { eaFail(e); }
+        }
+
+        // ---------- contacts: delete completely ----------
+        const eaCanDeletePerson = () => canEdit('expenses') || currentRole === 'admin';
+        async function eaDeletePerson(id) {
+            if (!eaCanDeletePerson()) { showNotification('Not allowed', 'Your role cannot delete contacts', 'warning'); return; }
+            const p = eaPerson(id); if (!p) return;
+            const n = eaProfileData(id).length;
+            const msg = `Delete ${p.name} completely?\n\n` + (n ? `${n} past payment(s) to this contact stay on their vouchers (the name is kept there).` : 'No payments are recorded for this contact.')
+                + (p.kind === 'vendor' && n ? '\n\nNote: reports will count those old payments as payments to individuals, because the vendor record is gone.' : '') + '\n\nThis cannot be undone.';
+            if (!confirm(msg)) return;
+            try {
+                const batch = fbDb.batch();
+                batch.delete(fbDb.collection('ea_people').doc(id));
+                batch.set(fbDb.collection('ea_audit').doc(), eaAuditObj({ action: 'delete', entity: 'person', entityId: id, ref: p.name, summary: `Contact ${p.name}${p.phone ? ' (' + p.phone + ')' : ''} deleted completely` }));
+                await batch.commit();
+                if (EA.profileId === id) closeEAModal('eaProfileModal');
+                showNotification('Contact deleted', p.name, 'success');
+            } catch (e) { eaFail(e); }
+        }
+
+        // ---------- honour certificate: declaration for spending without a receipt ----------
+        function eaHcFill() {
+            const sel = byId('eaHcVoucher'); if (!sel) return;
+            const keep = sel.value;
+            sel.innerHTML = '<option value="">— type the details myself —</option>' + eaSpendVouchers().filter(v => v.source === 'org' || !v.source).sort((x, y) => (y.date || '').localeCompare(x.date || '')).slice(0, 120)
+                .map(v => `<option value="${esc(v.id)}">${esc(v.voucherNo)} · ${esc(formatDate(v.date))} · ${esc((v.description || '').slice(0, 50))} · ${eaFmt(v.total)}</option>`).join('');
+            sel.value = [...sel.options].some(o => o.value === keep) ? keep : '';
+            if (!byId('eaHcDate').value) byId('eaHcDate').value = eaToday();
+            if (!byId('eaHcName').value) byId('eaHcName').value = eaMeName();
+            if (!byId('eaHcDesig').value) byId('eaHcDesig').value = (ROLES[currentRole] || {}).label || '';
+        }
+        function eaHcFromVoucher() {
+            const v = EA.vouchers.find(x => x.id === byId('eaHcVoucher').value); if (!v) return;
+            byId('eaHcAmt').value = eaNum(v.total); byId('eaHcDate').value = v.date || eaToday();
+            byId('eaHcPayee').value = eaRecipientsText(v, 3) || ''; byId('eaHcRef').value = v.voucherNo || '';
+            byId('eaHcPurpose').value = [v.category, v.description].filter(Boolean).join(' — ');
+        }
+        const EA_HC_CSS = `.hc-title{text-align:center;margin:6px 0 2px;font-size:24px;letter-spacing:4px;font-weight:700}.hc-sub{text-align:center;color:#555;font-size:12px;margin-bottom:14px;letter-spacing:1px;text-transform:uppercase}
+.hc-meta{display:flex;justify-content:space-between;border-top:1px solid #111;border-bottom:1px solid #111;padding:5px 2px;margin-bottom:16px;font-size:12px}
+.hc-body{font-family:Georgia,'Times New Roman',serif;font-size:14px;line-height:1.85;text-align:justify}.hc-body p{margin:0 0 12px}.hc-body b{font-weight:700}
+.hc-fill{border-bottom:1px dotted #111;display:inline-block;min-width:150px}.hc-box{border:1.5px solid #111;padding:10px 14px;margin:6px 0 14px;font-size:13px}.hc-box table{margin:0}.hc-box td,.hc-box th{border:1px solid #777}
+.hc-sigs{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px;margin-top:26px;font-size:12px}.hc-sig .l{border-top:1px solid #111;margin-top:34px;padding-top:4px}.hc-sig small{color:#555;display:block}
+.hc-off{margin-top:22px;border:1px dashed #555;padding:8px 12px;font-size:11.5px}.hc-off b{display:inline-block;min-width:150px}`;
+        function eaHonourHTML(o) {
+            const s = EA.settings, org = s.orgName || EA_ORG_DEFAULT, amt = eaRound(eaNum(o.amt));
+            const money = 'GH₵ ' + eaFmt(amt).replace(/[^0-9.,\-]/g, '');
+            const dt = o.date ? new Date(o.date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '____________';
+            const fill = (t, w) => t ? `<b>${esc(t)}</b>` : `<span class="hc-fill" style="min-width:${w || 150}px">&nbsp;</span>`;
+            const reason = (o.reason ? esc(o.reason) : '<span class="hc-fill" style="min-width:260px">&nbsp;</span>') + (o.reasonText ? ' (' + esc(o.reasonText) + ')' : '');
+            return `${eaOrgHeader()}
+                <div class="hc-title">HONOUR CERTIFICATE</div><div class="hc-sub">Certificate of expenditure without receipt</div>
+                <div class="hc-meta"><span><b>Reference:</b> ${esc(o.ref) || '______________'}</span><span><b>Date:</b> ${esc(dt)}</span></div>
+                <div class="hc-body">
+                    <p>I, ${fill(o.name, 220)}, ${o.desig ? `<b>${esc(o.desig)}</b>` : '<span class="hc-fill" style="min-width:140px">&nbsp;</span>'} of <b>${esc(org)}</b>, do hereby certify upon my honour that on <b>${esc(dt)}</b> I paid a sum of <b>${esc(money)}</b> (<i>${esc(eaWords(amt))}</i>) to ${fill(o.payee, 180)} for ${fill(o.purpose, 240)}.</p>
+                    <p>I further certify that no official receipt or invoice could be obtained for this expenditure because: ${reason}.</p>
+                    <p>I solemnly declare that the above statement is true and correct to the best of my knowledge and belief; that the money was spent wholly and necessarily for the official business of ${esc(org)}; and that the amount has not been, and will not be, claimed from any other source. I understand that a false declaration may lead to disciplinary and legal action.</p>
+                </div>
+                <div class="hc-box"><table><thead><tr><th style="width:120px">Date</th><th>Paid to</th><th>Purpose</th><th class="r" style="width:130px">Amount (GH₵)</th></tr></thead>
+                    <tbody><tr><td>${esc(o.date ? formatDate(o.date) : '')}</td><td>${esc(o.payee)}</td><td>${esc(o.purpose)}</td><td class="r"><b>${esc(eaFmt(amt).replace(/[^0-9.,\-]/g, ''))}</b></td></tr></tbody></table></div>
+                <div class="hc-sigs">
+                    <div class="hc-sig"><div class="l"><b>Declared by (Officer)</b><small>${esc(o.name)}${o.desig ? ' — ' + esc(o.desig) : ''}</small></div><small>Signature: ______________________ Date: ____________</small></div>
+                    <div class="hc-sig"><div class="l"><b>Witnessed by</b><small>${esc(o.wit) || 'Name: ______________________'}</small></div><small>Signature: ______________________ Date: ____________</small></div>
+                    <div class="hc-sig"><div class="l"><b>Approved by (Approving officer)</b><small>${o.ap ? esc(o.ap) + (o.apT ? ' — ' + esc(o.apT) : '') : (esc(o.apT) || 'Name: ______________________')}</small></div><small>Signature: ______________________ Date: ____________</small></div>
+                    <div class="hc-sig"><div class="l"><b>Checked by (Accountant)</b><small>Name: ______________________</small></div><small>Signature: ______________________ Date: ____________</small></div>
+                </div>
+                <div class="hc-off"><div><b>FOR OFFICIAL USE</b> ${o.place ? 'Place: ' + esc(o.place) + '. ' : ''}Charged to voucher no.: ${esc(o.ref) || '______________'}</div><div style="margin-top:6px;"><b>Amount approved (GH₵):</b> ______________ &nbsp; <b>Date:</b> ______________</div></div>`;
+        }
+        function eaHcValues() {
+            const g = id => byId(id).value.trim();
+            return { name: g('eaHcName'), desig: g('eaHcDesig'), amt: g('eaHcAmt'), date: g('eaHcDate'), payee: g('eaHcPayee'), ref: g('eaHcRef'), purpose: g('eaHcPurpose'), reason: g('eaHcReason'), reasonText: g('eaHcReasonText'), ap: g('eaHcAp'), apT: g('eaHcApT'), wit: g('eaHcWit'), place: g('eaHcPlace') };
+        }
+        function eaPrintHonour(o) {
+            eaPrintHTML('Honour Certificate' + (o.ref ? ' ' + o.ref : ''), eaHonourHTML(o), EA_HC_CSS);
+        }
+        function eaPrintHonourFromForm() {
+            const o = eaHcValues();
+            if (!o.name) { showNotification('Name needed', 'Type the name of the officer making the declaration', 'warning'); byId('eaHcName').focus(); return; }
+            if (!(eaNum(o.amt) > 0)) { showNotification('Amount needed', 'Enter the amount that was spent', 'warning'); byId('eaHcAmt').focus(); return; }
+            if (!o.purpose) { showNotification('Purpose needed', 'Say what the money was spent on', 'warning'); byId('eaHcPurpose').focus(); return; }
+            eaPrintHonour(o);
+        }
+        // From a voucher: prints straight away; the reason line is left blank so it can be written by hand.
+        function eaHonourFromVoucher(id) {
+            const v = EA.vouchers.find(x => x.id === id); if (!v) return;
+            eaPrintHonour({ name: v.preparedByName || eaMeName(), desig: '', amt: v.total, date: v.date, payee: eaRecipientsText(v, 3) || '', ref: v.voucherNo, purpose: [v.category, v.description].filter(Boolean).join(' — '), reason: '', reasonText: '', ap: '', apT: '', wit: '', place: '' });
         }
 
         let eaResetBusy = false;
@@ -5891,7 +6045,8 @@
                 <td>${esc(eaRecipientsText(v))}</td><td>${EA_SOURCE_SHORT[v.source] || ''}${v.fund ? ' · ' + esc(eaCatLabel(v.fund)) : ''}</td><td class="ea-money"><strong>${eaFmt(v.total)}</strong></td><td>${eaBadge(v.status)}</td>
                 <td><div class="action-buttons"><button class="action-btn view" title="Open" onclick="eaOpenVoucher('${esc(v.id)}')"><i class="fas fa-eye"></i></button>
                 <button class="action-btn edit" title="Print voucher" onclick="eaPrintVoucher('${esc(v.id)}')"><i class="fas fa-print"></i></button>
-                <button class="action-btn edit" title="Download PDF" onclick="eaVoucherPdf('${esc(v.id)}')"><i class="fas fa-file-pdf"></i></button></div></td></tr>`).join('')
+                <button class="action-btn edit" title="Download PDF" onclick="eaVoucherPdf('${esc(v.id)}')"><i class="fas fa-file-pdf"></i></button>
+                <button class="action-btn view" title="Honour certificate (no receipt)" onclick="eaHonourFromVoucher('${esc(v.id)}')"><i class="fas fa-file-signature"></i></button></div></td></tr>`).join('')
                 : `<tr><td colspan="8" class="empty-state"><i class="fas fa-file-invoice"></i><span>${EA.vouchers.length ? 'Nothing matches these filters' : 'No expenses yet — press “New Expense” to start'}</span></td></tr>`;
         }
 
@@ -5949,7 +6104,7 @@
                     <td>${p.kind === 'vendor' ? 'Vendor / company' : 'Individual'}</td><td>${esc(p.phone) || '-'}</td><td>${pay.length}</td>
                     <td class="ea-money"><strong>${eaFmt(tot)}</strong></td><td class="ea-money">${adv > 0 ? `<span style="color:#b45309;font-weight:600;">${eaFmt(adv)}</span>` : '-'}</td>
                     <td><div class="action-buttons"><button class="action-btn view" title="Payment history" onclick="eaOpenProfile('${esc(p.id)}')"><i class="fas fa-clock-rotate-left"></i></button>
-                    ${canEdit('expenses') ? `<button class="action-btn edit" title="Edit" onclick="eaOpenPerson('${esc(p.id)}')"><i class="fas fa-pen"></i></button>` : ''}</div></td></tr>`;
+                    ${canEdit('expenses') ? `<button class="action-btn edit" title="Edit" onclick="eaOpenPerson('${esc(p.id)}')"><i class="fas fa-pen"></i></button>` : ''}${eaCanDeletePerson() ? `<button class="action-btn delete" title="Delete this contact completely" onclick="eaDeletePerson('${esc(p.id)}')"><i class="fas fa-trash"></i></button>` : ''}</div></td></tr>`;
             }).join('') : `<tr><td colspan="7" class="empty-state"><i class="fas fa-users"></i><span>${EA.people.length ? 'No one matches' : 'No individuals yet — they are added when you record an expense'}</span></td></tr>`;
         }
 
@@ -6056,6 +6211,7 @@
                 <div class="ea-actions">
                     <button class="btn-primary" onclick="eaPrintVoucher('${esc(v.id)}')"><i class="fas fa-print"></i> Print voucher</button>
                     <button class="btn-outline" onclick="eaVoucherPdf('${esc(v.id)}')"><i class="fas fa-file-pdf"></i> Download PDF</button>
+                    <button class="btn-outline" onclick="eaHonourFromVoucher('${esc(v.id)}')"><i class="fas fa-file-signature"></i> Honour certificate</button>
                     ${prep && v.status === 'pending' ? `<button class="btn-outline" onclick="eaEditVoucher('${esc(v.id)}')"><i class="fas fa-pen"></i> Edit</button>` : ''}
                     ${appr && v.status === 'pending' ? `<button class="btn-primary" style="background:var(--success);" onclick="eaApprove('${esc(v.id)}')"><i class="fas fa-check"></i> Approve</button>
                         <button class="btn-danger" onclick="eaReject('${esc(v.id)}')"><i class="fas fa-xmark"></i> Reject</button>` : ''}
@@ -6266,24 +6422,28 @@
             const info = byId('eaFundInfo'), mb = eaTotals().mainBalance, amt = eaRound(eaNum(byId('eaFundAmt').value));
             if (t === 'transfer') { info.style.display = ''; info.innerHTML = `Your cash at hand: <strong>${eaFmt(mb)}</strong>${amt > 0 ? ` → after giving ${eaFmt(amt)}: <strong>${eaFmt(mb - amt)}</strong>` : ''}. It is taken off your cash automatically.`; }
             else if (t === 'main_in' || t === 'main_adjust') { info.style.display = ''; info.innerHTML = `Your cash at hand now: <strong>${eaFmt(mb)}</strong>${amt ? ` → after this: <strong>${eaFmt(mb + amt)}</strong>` : ''}.`; }
+            else if (t === 'other' && !canEdit('funds')) { info.style.display = ''; info.innerHTML = 'This money goes <strong>straight into your account</strong> — no confirmation step. Split it between the spending categories below. Everything is kept in the audit log.'; }
             else info.style.display = 'none';
             const showAlloc = t === 'transfer' || t === 'opening' || t === 'other';
             byId('eaAllocBlock').style.display = showAlloc ? '' : 'none';
             if (showAlloc) { eaRenderAllocFields(); eaAllocSummary(); }
         }
         function eaOpenFund(type) {
-            if (eaDeny('funds', 'record funds')) return;
+            if (!canEdit('funds') && !(canEdit('selffund') && type === 'other')) { eaDeny('funds', 'record funds'); return; }
             byId('eaFundForm').reset(); EA.files.fund = []; eaRenderChips('fund');
             byId('eaFundTypeSel').value = typeof type === 'string' ? type : 'main_in';
+            // The Expense Account user may only add money to their own account (type "other"); the rest is the Accountant's.
+            [...byId('eaFundTypeSel').options].forEach(o => { o.disabled = !canEdit('funds') && o.value !== 'other'; o.hidden = o.disabled; });
             byId('eaFundDate').value = eaToday();
-            byId('eaFundReceiver').value = localStorage.getItem('eaLastReceiver') || '';
+            byId('eaFundReceiver').value = !canEdit('funds') ? eaMeName() : (localStorage.getItem('eaLastReceiver') || '');
             byId('eaReceiverList').innerHTML = [...new Set(EA.funds.map(f => f.receivedBy).filter(Boolean))].map(n => `<option value="${esc(n)}"></option>`).join('');
             eaFillSuggestLists(); eaFundTypeUI(); byId('eaFundModal').classList.add('active');
         }
         async function eaSaveFund(ev) {
             ev.preventDefault();
-            if (eaDeny('funds', 'record funds')) return;
-            const type = byId('eaFundTypeSel').value, ui = EA_FUND_UI[type], amount = eaRound(eaNum(byId('eaFundAmt').value));
+            const type = byId('eaFundTypeSel').value;
+            if (!canEdit('funds') && !(canEdit('selffund') && type === 'other')) { eaDeny('funds', 'record funds'); return; }
+            const ui = EA_FUND_UI[type], amount = eaRound(eaNum(byId('eaFundAmt').value));
             const signed = type === 'adjustment' || type === 'main_adjust';
             if (!amount || (!signed && amount <= 0)) { showNotification('Check amount', signed ? 'Enter a non-zero amount' : 'Amount must be above zero', 'warning'); return; }
             const receiver = ui.recv ? byId('eaFundReceiver').value.trim() : '', purpose = byId('eaFundPurpose').value.trim();
@@ -6392,17 +6552,19 @@
             const s = EA.settings;
             byId('eaSetOrg').value = s.orgName || EA_ORG_DEFAULT; byId('eaSetAddr').value = s.orgAddress || '';
             byId('eaSetApproval').checked = s.requireApproval !== false; EA.newLogo = null;
+            byId('eaSetApproval').disabled = currentRole !== 'admin'; // only the Administrator decides this
             byId('eaLogoPreview').innerHTML = s.logo ? `<img src="${s.logo}" style="height:40px;" alt="logo">` : '';
             byId('eaSettingsModal').classList.add('active');
         }
         function eaSaveSettings(ev) {
             ev.preventDefault();
-            const prev = EA.settings, patch = { orgName: byId('eaSetOrg').value.trim() || EA_ORG_DEFAULT, orgAddress: byId('eaSetAddr').value.trim(), requireApproval: byId('eaSetApproval').checked };
+            const prev = EA.settings, patch = { orgName: byId('eaSetOrg').value.trim() || EA_ORG_DEFAULT, orgAddress: byId('eaSetAddr').value.trim() };
+            if (currentRole === 'admin') patch.requireApproval = byId('eaSetApproval').checked;
             if (EA.newLogo) patch.logo = EA.newLogo;
             const changes = [];
             if ((prev.orgName || EA_ORG_DEFAULT) !== patch.orgName) changes.push({ f: 'Organization name', from: prev.orgName || EA_ORG_DEFAULT, to: patch.orgName });
             if ((prev.orgAddress || '') !== patch.orgAddress) changes.push({ f: 'Address', from: prev.orgAddress || '', to: patch.orgAddress });
-            if ((prev.requireApproval !== false) !== patch.requireApproval) changes.push({ f: 'Approval required', from: String(prev.requireApproval !== false), to: String(patch.requireApproval) });
+            if ('requireApproval' in patch && (prev.requireApproval !== false) !== patch.requireApproval) changes.push({ f: 'Approval required', from: String(prev.requireApproval !== false), to: String(patch.requireApproval) });
             if (EA.newLogo) changes.push({ f: 'Logo', from: '', to: 'updated' });
             const batch = fbDb.batch();
             batch.set(fbDb.collection('ea_meta').doc('settings'), { ...patch, updatedBy: eaMe(), updatedAt: eaNow() }, { merge: true });
@@ -6414,17 +6576,22 @@
         // ============================================================
         //  PRINTING
         // ============================================================
-        const EA_PRINT_CSS = `*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:20px;font-size:12px}.hd{display:flex;align-items:center;gap:14px;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:12px}.hd img{height:56px}.hd h1{font-size:20px;margin:0}.muted{color:#555;font-size:11px}h2{font-size:17px;margin:10px 0 6px;letter-spacing:1px}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #444;padding:6px 8px;text-align:left;vertical-align:top}th{background:#eee}.ea-money,.r{text-align:right}tfoot td{font-weight:700;background:#f4f4f4}.grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 24px;margin:8px 0}.grid b{display:inline-block;min-width:120px}.sigcell{height:48px;width:200px}.stamp{position:fixed;top:38%;left:10%;font-size:70px;font-weight:800;color:rgba(200,0,0,.13);transform:rotate(-25deg);letter-spacing:6px}.sigs{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:38px}.sigbox{border-top:1px solid #111;padding-top:4px;font-size:11px}.words{font-style:italic;margin:4px 0 10px}@page{size:A4;margin:12mm}`;
+        const EA_PRINT_CSS = `*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:20px;font-size:12px}.hd{display:flex;align-items:center;gap:14px;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:12px}.hd img{height:56px}.hd h1{font-size:20px;margin:0}.muted{color:#555;font-size:11px}h2{font-size:17px;margin:10px 0 6px;letter-spacing:1px}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #444;padding:6px 8px;text-align:left;vertical-align:top}th{background:#eee}.ea-money,.r{text-align:right}tfoot td{font-weight:700;background:#f4f4f4}.grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 24px;margin:8px 0}.grid b{display:inline-block;min-width:120px}.sigcell{height:48px;width:200px}.stamp{position:fixed;top:38%;left:10%;font-size:70px;font-weight:800;color:rgba(200,0,0,.13);transform:rotate(-25deg);letter-spacing:6px}.sigs{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:38px}.sigbox{border-top:1px solid #111;padding-top:4px;font-size:11px}.words{font-style:italic;margin:4px 0 10px}@page{size:A4;margin:12mm}.pw{display:flex;flex-direction:column;min-height:257mm}.pc{flex:1 0 auto}.credit{flex:none;text-align:center;font-size:9px;color:#6b7280;letter-spacing:.3px;padding-top:4px;margin-top:10px;border-top:1px solid #e5e7eb}`;
+        const EA_CREDIT = 'System Designed by Godfred Addai Kwakye &nbsp;|&nbsp; Contact: 0596362343';
+        const eaCreditHTML = '<div class="credit">' + EA_CREDIT + '</div>';
         function eaOrgHeader() {
             const s = EA.settings;
             return `<div class="hd">${s.logo ? `<img src="${s.logo}" alt="">` : ''}<div><h1>${esc(s.orgName || EA_ORG_DEFAULT)}</h1>${s.orgAddress ? `<div class="muted">${esc(s.orgAddress)}</div>` : ''}</div></div>`;
         }
-        function eaPrintHTML(title, inner) {
+        function eaBuildPrintHTML(title, inner, extraCss) {
+            return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>${EA_PRINT_CSS}${extraCss || ''}</style></head><body><div class="pw"><div class="pc">${inner}</div>${eaCreditHTML}</div></body></html>`;
+        }
+        function eaPrintHTML(title, inner, extraCss) {
             const f = document.createElement('iframe');
             f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
             document.body.appendChild(f);
             const d = f.contentWindow.document;
-            d.open(); d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>${EA_PRINT_CSS}</style></head><body>${inner}</body></html>`); d.close();
+            d.open(); d.write(eaBuildPrintHTML(title, inner, extraCss)); d.close();
             f.contentWindow.onafterprint = () => f.remove();
             setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); }, 400);
             setTimeout(() => { if (f.parentNode) f.remove(); }, 180000);
@@ -6448,7 +6615,7 @@
             const st = document.createElement('style'); st.id = 'eaPdfStyle'; st.textContent = css; document.head.appendChild(st);
             const host = document.createElement('div'); host.id = 'eaPdfHost';
             host.style.cssText = 'position:absolute;left:-12000px;top:0;width:794px;background:#fff;';
-            host.innerHTML = inner; document.body.appendChild(host);
+            host.innerHTML = inner + '<div class="credit" style="position:static;margin-top:16px;">' + EA_CREDIT + '</div>'; document.body.appendChild(host);
             const cleanup = () => { host.remove(); st.remove(); };
             html2pdf().set({ margin: [8, 8, 8, 8], filename: 'Voucher-' + v.voucherNo + '.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'], avoid: 'tr' } })
                 .from(host).save().then(() => { cleanup(); showNotification('PDF saved', 'Voucher-' + v.voucherNo + '.pdf', 'success'); })
@@ -6726,6 +6893,9 @@
         ['eaTxType', 'eaTxCat', 'eaTxSearch'].forEach(id => byId(id).addEventListener('input', renderEATxns));
         byId('eaResetModuleBtn').addEventListener('click', eaOpenResetModule);
         byId('eaManageCatsBtn').addEventListener('click', eaOpenCats);
+        byId('eaApprovalBtn').addEventListener('click', eaToggleApproval);
+        byId('eaHcPrint').addEventListener('click', eaPrintHonourFromForm);
+        byId('eaHcVoucher').addEventListener('change', eaHcFromVoucher);
         byId('eaCatForm').addEventListener('submit', eaCatAdd);
         byId('eaCrShow').addEventListener('click', () => eaCrShow(false));
         byId('eaCrPrint').addEventListener('click', () => eaCrShow(true));
