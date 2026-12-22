@@ -6050,7 +6050,7 @@
                 return `<tr class="${void_ ? 'ea-void' : ''}"><td>${formatDate(f.date)}</td><td>${esc(EA_FUND_TYPES[f.type] || f.type)}</td>
                     <td>${esc(f.purpose)}${f.notes ? ' — ' + esc(f.notes) : ''}<div class="exp-note">${meta}</div></td>
                     <td class="ea-money"><strong>${eaFmt(f.amount)}</strong></td><td>${conf}</td>
-                    <td><div class="action-buttons">${eaAttBtns(f.attachments)}${canEdit('funds') && !void_ ? `<button class="action-btn delete" title="Cancel this entry (it stays on record)" onclick="eaVoidFund('${esc(f.id)}')"><i class="fas fa-ban"></i></button>` : ''}</div></td></tr>`;
+                    <td><div class="action-buttons">${eaAttBtns(f.attachments)}${(canEdit('funds') || canEdit('approve')) && !void_ ? `<button class="action-btn delete" title="Undo this entry (it stays on record)" onclick="eaVoidFund('${esc(f.id)}')"><i class="fas fa-ban"></i></button>` : ''}</div></td></tr>`;
             }).join('') : `<tr><td colspan="6" class="empty-state"><i class="fas fa-hand-holding-dollar"></i><span>${EA.funds.length ? 'Nothing matches' : 'No money recorded yet — start with “Cash I have at hand”'}</span></td></tr>`;
         }
 
@@ -6239,7 +6239,7 @@
                     ${appr && v.status === 'pending' ? `<button class="btn-primary" style="background:var(--success);" onclick="eaApprove('${esc(v.id)}')"><i class="fas fa-check"></i> Approve</button>
                         <button class="btn-danger" onclick="eaReject('${esc(v.id)}')"><i class="fas fa-xmark"></i> Reject</button>` : ''}
                     ${prep && v.isAdvance && !v.retired && (v.status === 'approved' || v.status === 'pending') ? `<button class="btn-outline" onclick="eaRetire('${esc(v.id)}')"><i class="fas fa-flag-checkered"></i> Mark advance retired</button>` : ''}
-                    ${appr && (v.status === 'approved' || v.status === 'pending') ? `<button class="btn-outline" style="color:var(--danger);" onclick="eaVoidVoucher('${esc(v.id)}')"><i class="fas fa-ban"></i> Void</button>` : ''}
+                    ${(appr || prep) && v.status !== 'void' ? `<button class="btn-outline" style="color:var(--danger);" onclick="eaVoidVoucher('${esc(v.id)}')"><i class="fas fa-ban"></i> Delete</button>` : ''}
                 </div>`;
         }
 
@@ -6258,9 +6258,9 @@
                 .then(() => showNotification('Rejected', v.voucherNo + ' rejected', 'warning')).catch(eaFail);
         }
         async function eaVoidVoucher(id) {
-            if (eaDeny('approve', 'void vouchers')) return;
+            if (!canEdit('expenses') && eaDeny('approve', 'void vouchers')) return;
             const v = EA.vouchers.find(x => x.id === id); if (!v) return;
-            const reason = await eaAsk('Void voucher ' + v.voucherNo, 'Why is this voucher being voided? It stays on record but stops counting in the totals.'); if (reason == null) return;
+            const reason = await eaAsk('Delete voucher ' + v.voucherNo, 'Why is it being deleted? The amount goes back to where it was taken from, and the voucher stays in History marked void.'); if (reason == null) return;
             eaUpdate('ea_vouchers', id, { status: 'void', voidBy: eaMe(), voidAt: eaNow(), voidReason: reason }, { action: 'void', entity: 'voucher', ref: v.voucherNo, summary: `Voided ${v.voucherNo} (${eaFmt(v.total)})`, reason })
                 .then(() => showNotification('Voided', v.voucherNo + ' voided', 'success')).catch(eaFail);
         }
@@ -6505,7 +6505,7 @@
                 .then(() => showNotification('Confirmed', 'Receipt confirmed', 'success')).catch(eaFail);
         }
         async function eaVoidFund(id) {
-            if (eaDeny('funds', 'void funds')) return;
+            if (!canEdit('approve') && eaDeny('funds', 'void funds')) return;
             const f = EA.funds.find(x => x.id === id); if (!f) return;
             const reason = await eaAsk('Void ' + id, 'Why is this entry being voided? Enter the corrected entry afterwards if needed.'); if (reason == null) return;
             eaUpdate('ea_funds', id, { status: 'void', voidBy: eaMe(), voidAt: eaNow(), voidReason: reason }, { action: 'void', entity: 'fund', ref: id, summary: `Voided ${EA_FUND_TYPES[f.type]} of ${eaFmt(f.amount)}`, reason })
