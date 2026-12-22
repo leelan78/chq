@@ -4395,12 +4395,13 @@
                 headers: { ...(options.headers || {}), Authorization: `Bearer ${calendarAccessToken}`, 'Content-Type': 'application/json' }
             });
             if (res.status === 401 || res.status === 403) {
+                const detail = await res.clone().json().then(d => d.error.message).catch(() => '');
                 state.calendarConnected = false;
                 updateCalendarUI();
                 throw new Error(
                     res.status === 401
                         ? 'Calendar access expired — sign in again to reconnect'
-                        : 'Calendar permission denied — enable the Google Calendar API for this project and sign in again'
+                        : `Google refused (403): ${detail || 'permission denied'}`
                 );
             }
             if (!res.ok) throw new Error(`Calendar API ${res.status}: ${await res.text()}`);
@@ -4417,14 +4418,14 @@
             const picker = document.getElementById('calendarPicker');
             try {
                 const data = await calendarApiFetch('https://www.googleapis.com/calendar/v3/users/me/calendarList');
-                picker.innerHTML = (data.items || [])
+                // Holiday/birthday calendars are read-only and make the sync fail, so leave them out
+                const own = (data.items || []).filter(cal => cal.accessRole === 'owner' || cal.accessRole === 'writer');
+                picker.innerHTML = own
                     .map(cal => `<option value="${cal.id}">${cal.summary}${cal.primary ? ' (primary)' : ''}</option>`)
                     .join('');
-                if ([...picker.options].some(o => o.value === selectedCalendarId)) {
-                    picker.value = selectedCalendarId;
-                } else if (picker.options.length) {
-                    selectedCalendarId = picker.options[0].value;
-                }
+                const chosen = own.find(cal => cal.id === selectedCalendarId) || own.find(cal => cal.primary);
+                selectedCalendarId = chosen ? chosen.id : 'primary';
+                picker.value = selectedCalendarId;
             } catch (e) {
                 console.error('Could not load calendar list:', e);
             }
@@ -4447,6 +4448,7 @@
                 }
 
                 for (const c of all) {
+                    if (!c.effectiveDate) continue;
                     const isOpen = c.status !== 'cleared' && c.status !== 'cancelled';
                     const match = existingByChequeId.get(c.id);
                     if (!isOpen) {
@@ -4473,7 +4475,7 @@
                 }
             } catch (e) {
                 console.error('Calendar sync error:', e);
-                showNotification('Calendar Sync Failed', 'Could not sync cheques to Google Calendar', 'error');
+                showNotification('Calendar Sync Failed', e.message.slice(0, 250), 'error');
             }
         }
 
