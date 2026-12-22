@@ -2717,7 +2717,7 @@
         }
 
         async function handleGoogleSignInResult(result) {
-            const credential = firebase.auth.GoogleAuthProvider.credentialFromResult(result);
+            const credential = result && result.credential; // compat SDK puts the token here
             if (credential && credential.accessToken) {
                 calendarAccessToken = credential.accessToken;
                 calendarTokenExpiresAt = Date.now() + 55 * 60 * 1000;
