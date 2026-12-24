@@ -1902,7 +1902,7 @@
 
             <!-- ===== SETTINGS ===== -->
             <section class="page" id="page-settings">
-                <div class="page-header"><div><h2>Settings</h2><p class="page-subtitle">Configure your system</p></div></div>
+                <div class="page-header"><div><h2>Settings</h2><p class="page-subtitle">Configure your system · Version 24 Dec (alarm times)</p></div></div>
                 <div class="settings-grid">
                     <div class="card">
                         <div class="card-header"><h3><i class="fas fa-cloud"></i> Google Account (Sync &amp; Calendar)</h3></div>
@@ -1919,7 +1919,14 @@
                                 </div>
                                 <button class="btn-primary" id="connectCalendarBtn"><i class="fab fa-google"></i> Connect Calendar</button>
                             </div>
-                            <div class="setting-item" id="calendarPickerRow" style="display:none;">
+                            <div class="setting-item" id="alarmTimeRow" style="display:none;">
+                            <span>Calendar alarm times (all cheques)</span>
+                            <span>
+                                <input type="time" id="alarmTime1" value="07:00" onchange="saveAlarmTimes()">
+                                <input type="time" id="alarmTime2" value="08:00" onchange="saveAlarmTimes()">
+                            </span>
+                        </div>
+                        <div class="setting-item" id="calendarPickerRow" style="display:none;">
                                 <div class="setting-info"><span class="setting-label">Sync To Calendar</span></div>
                                 <select id="calendarPicker" style="padding:8px 12px;border-radius:8px;border:1px solid var(--gray-300);"></select>
                             </div>
@@ -2645,6 +2652,8 @@
         }
 
         function applyRoleUI() {
+            // show the alarm-time setting as soon as the admin's role is known
+            document.getElementById('alarmTimeRow').style.display = currentRole === 'admin' ? '' : 'none';
             const signedIn = !!currentUser && !!currentRole;
             document.body.classList.toggle('ro-cheques', signedIn && !canEdit('cheques'));
             document.body.classList.toggle('ro-expenses', signedIn && !canEdit('expenses'));
@@ -4384,6 +4393,23 @@
             }
         }
 
+        function alarmTimes() {
+            return [EA.settings.alarmTime1 || '07:00', EA.settings.alarmTime2 || '08:00'].sort();
+        }
+        function showAlarmTimes() {
+            document.getElementById('alarmTimeRow').style.display = currentRole === 'admin' ? '' : 'none';
+            document.getElementById('alarmTime1').value = EA.settings.alarmTime1 || '07:00';
+            document.getElementById('alarmTime2').value = EA.settings.alarmTime2 || '08:00';
+            if (state.calendarConnected) queueCalendarSync().catch(e => console.error(e));
+        }
+        function saveAlarmTimes() {
+            const alarmTime1 = document.getElementById('alarmTime1').value || '07:00';
+            const alarmTime2 = document.getElementById('alarmTime2').value || '08:00';
+            fbDb.collection('ea_meta').doc('settings').set({ alarmTime1, alarmTime2 }, { merge: true })
+                .then(() => showNotification('Saved', 'Calendar alarm times updated', 'success'))
+                .catch(e => showNotification('Not saved', e.message, 'error'));
+        }
+
         async function calendarApiFetch(url, options = {}) {
             if (!calendarAccessToken || Date.now() > calendarTokenExpiresAt) {
                 state.calendarConnected = false;
@@ -4447,6 +4473,9 @@
                     }
                 }
 
+                const [early, late] = alarmTimes();
+                const mins = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+                const gap = mins(late) - mins(early);
                 for (const c of all) {
                     if (!c.effectiveDate) continue;
                     const isOpen = c.status !== 'cleared' && c.status !== 'cancelled';
@@ -4459,14 +4488,14 @@
                     const body = {
                         summary: `${who}: ${c.company} — Cheque #${c.checkNumber}`,
                         description: `${formatCurrency(c.amount, c.currency)} — ${c._dir === 'incoming' ? 'from' : 'to'} ${c.company}${c.bank ? ' via ' + c.bank : ''}`,
-                        // 9:00 am Ghana time on the due date; 'date: null' converts older all-day events
-                        start: { date: null, dateTime: `${c.effectiveDate}T09:00:00`, timeZone: 'Africa/Accra' },
-                        end: { date: null, dateTime: `${c.effectiveDate}T09:30:00`, timeZone: 'Africa/Accra' },
+                        // Ghana time: the event starts at the later alarm; the earlier one rings before it
+                        start: { date: null, dateTime: `${c.effectiveDate}T${late}:00`, timeZone: 'Africa/Accra' },
+                        end: { date: null, dateTime: `${c.effectiveDate}T${late}:59`, timeZone: 'Africa/Accra' },
                         reminders: { useDefault: false, overrides: [
-                            { method: 'popup', minutes: 3 * 24 * 60 },  // 3 days before
+                            ...[...new Set([gap, 0])].map(minutes => ({ method: 'popup', minutes })), // both alarms on the due date
                             { method: 'popup', minutes: 24 * 60 },      // 1 day before
-                            { method: 'email', minutes: 24 * 60 },
-                            { method: 'popup', minutes: 0 }             // on the due date
+                            { method: 'popup', minutes: 3 * 24 * 60 },  // 3 days before
+                            { method: 'email', minutes: 24 * 60 }
                         ] },
                         extendedProperties: { private: { chequeApp: 'true', chequeId: c.id } }
                     };
@@ -5482,6 +5511,7 @@
             listen('ea_reimb', 'reimb'); listen('ea_audit', 'audit', ['at', 'desc', 500]);
             eaUnsubs.push(fbDb.collection('ea_meta').doc('settings').onSnapshot(s => {
                 EA.settings = s.exists ? s.data() : {};
+                showAlarmTimes();
                 eaApplyCategories(); eaRenderAllocFields();
                 renderAccountability(); if (byId('eaCatModal').classList.contains('active')) eaRenderCatModal();
             }, err => console.error('ea_meta', err)));
